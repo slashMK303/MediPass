@@ -1,8 +1,48 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+
+  /* Semantic Design Tokens (MediPass Medical Editorial) */
+  --color-text-primary: #0f172a;
+  --color-surface-muted: #ffffff;
+  --color-text-tertiary: #cbd5e1;
+  --color-surface-raised: #f4f7f6;
+  --color-surface-strong: #0f172a;
+  --color-accent-medical: #0f766e;
+  --color-accent-medical-hover: #115e59;
+
+  /* Typography Scale (DESIGN.MD) */
+  --font-size-xs: 16.21px;
+  --font-size-sm: 18.52px;
+  --font-size-md: 21.17px;
+  --font-size-lg: 31.75px;
+  --font-size-xl: 63.5px;
+  --font-size-2xl: 99.22px;
+
+  /* Spacing Scale (DESIGN.MD) */
+  --space-1: 1.62px;
+  --space-2: 1.85px;
+  --space-3: 5.29px;
+  --space-4: 6.61px;
+  --space-5: 10.58px;
+  --space-6: 13.23px;
+  --space-7: 15.88px;
+  --space-8: 21.17px;
+
+  /* Radius & Motion Tokens (DESIGN.MD) */
+  --radius-xs: 2.65px;
+  --radius-sm: 6.61px;
+  --motion-duration-instant: 300ms;
+  --motion-duration-fast: 500ms;
+
+  /* Semantic Illustration & Emergency Tokens */
+  --color-hand-light: #edd0bc;
+  --color-hand-base: #dfb295;
+  --color-hand-shadow: #c48e6f;
+  --color-hand-nail: #f7e4d7;
+  --color-emergency-accent: #b91c1c;
 }
 
 @theme inline {
@@ -10,17 +50,296 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-inter);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+/* =========================================================
+   Landing Page Semantic Surfaces & Controls (DESIGN.MD)
+   ========================================================= */
+.mp-landing {
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-primary);
+}
+
+.mp-surface-muted {
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-primary);
+}
+
+.mp-surface-raised {
+  background-color: var(--color-surface-raised);
+  color: var(--color-text-primary);
+}
+
+.mp-surface-strong {
+  background-color: var(--color-surface-strong);
+  color: var(--color-surface-muted);
+}
+
+.mp-border-tertiary {
+  border-color: var(--color-text-tertiary);
+}
+
+.mp-text-tertiary {
+  color: var(--color-text-tertiary);
+}
+
+.mp-focus-ring:focus-visible {
+  outline: 3px solid var(--color-text-primary);
+  outline-offset: 3px;
+}
+
+.mp-focus-ring-light:focus-visible {
+  outline: 3px solid var(--color-surface-muted);
+  outline-offset: 3px;
+}
+
+.mp-btn-primary {
+  background-color: var(--color-accent-medical);
+  color: var(--color-surface-muted);
+  border: 2px solid var(--color-accent-medical);
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--motion-duration-instant) ease,
+    border-color var(--motion-duration-instant) ease,
+    color var(--motion-duration-instant) ease,
+    transform var(--motion-duration-instant) ease;
+}
+
+.mp-btn-primary:hover {
+  background-color: var(--color-accent-medical-hover);
+  border-color: var(--color-accent-medical-hover);
+  color: var(--color-surface-muted);
+}
+
+.mp-btn-primary:active {
+  transform: translateY(1px);
+}
+
+.mp-btn-secondary {
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-primary);
+  border: 2px solid var(--color-text-primary);
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--motion-duration-instant) ease,
+    color var(--motion-duration-instant) ease,
+    transform var(--motion-duration-instant) ease;
+}
+
+.mp-btn-secondary:hover {
+  background-color: var(--color-surface-raised);
+}
+
+.mp-btn-secondary:active {
+  transform: translateY(1px);
+}
+
+.mp-btn-inverted {
+  background-color: var(--color-accent-medical);
+  color: var(--color-surface-muted);
+  border: 1.5px solid var(--color-accent-medical);
+  border-radius: var(--radius-xs);
+  transition:
+    background-color var(--motion-duration-instant) ease,
+    border-color var(--motion-duration-instant) ease;
+}
+
+.mp-btn-inverted:hover {
+  background-color: var(--color-accent-medical-hover);
+  border-color: var(--color-accent-medical-hover);
+}
+
+/* =========================================================
+   Animasi SVG Section 1 & Section 2
+   ========================================================= */
+@keyframes mp-float-card {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes mp-scan-beam {
+  0% {
+    transform: translateY(0px);
+    opacity: 0.25;
+  }
+  20% {
+    opacity: 0.95;
+  }
+  80% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(104px);
+    opacity: 0.25;
+  }
+}
+
+@keyframes mp-scan-beam-sm {
+  0% {
+    transform: translateY(0px);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translateY(48px);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(0px);
+    opacity: 0.25;
+  }
+}
+
+@keyframes mp-stroke-write {
+  0% {
+    stroke-dashoffset: 60;
+    opacity: 0.35;
+  }
+  45%,
+  85% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 60;
+    opacity: 0.35;
+  }
+}
+
+@keyframes mp-toggle-slide {
+  0%,
+  20% {
+    transform: translateX(0px);
+  }
+  45%,
+  80% {
+    transform: translateX(16px);
+  }
+  100% {
+    transform: translateX(0px);
+  }
+}
+
+@keyframes mp-card-eject {
+  0%,
+  15% {
+    transform: translateY(-8px);
+    opacity: 0.65;
+  }
+  45%,
+  80% {
+    transform: translateY(2px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-8px);
+    opacity: 0.65;
+  }
+}
+
+@keyframes mp-pulse-ring {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 0.3;
+  }
+}
+
+.mp-anim-float {
+  animation: mp-float-card 4.5s ease-in-out infinite;
+}
+
+.mp-anim-scan {
+  animation: mp-scan-beam 3.2s ease-in-out infinite;
+}
+
+.mp-anim-scan-sm {
+  animation: mp-scan-beam-sm 2.8s ease-in-out infinite;
+}
+
+.mp-anim-write {
+  stroke-dasharray: 60;
+  animation: mp-stroke-write 3.4s ease-in-out infinite;
+}
+
+.mp-anim-write-delay {
+  stroke-dasharray: 60;
+  animation: mp-stroke-write 3.4s ease-in-out 0.45s infinite;
+}
+
+.mp-anim-toggle {
+  animation: mp-toggle-slide 3.2s ease-in-out infinite;
+}
+
+.mp-anim-eject {
+  animation: mp-card-eject 3.2s ease-in-out infinite;
+}
+
+.mp-anim-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mp-pulse-ring 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .mp-anim-float,
+  .mp-anim-scan,
+  .mp-anim-scan-sm,
+  .mp-anim-write,
+  .mp-anim-write-delay,
+  .mp-anim-toggle,
+  .mp-anim-eject,
+  .mp-anim-pulse {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Pengaturan cetak kartu QR darurat ukuran saku */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-card {
+    box-shadow: none !important;
+    border: 1px solid #94a3b8 !important;
+    max-width: 340px !important;
+    margin: 24px auto !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
 }

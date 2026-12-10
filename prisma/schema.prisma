@@ -1,0 +1,122 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum MedicalCategory {
+  ALLERGY
+  CONDITION
+  MEDICATION
+}
+
+enum QrAccessEvent {
+  VALID_ACCESS
+  REVOKED_OR_INVALID
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(USER)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  profile           Profile?
+  medicalRecords    MedicalRecord[]
+  emergencyContacts EmergencyContact[]
+  qrAccesses        QrAccess[]
+  qrFieldSettings   QrFieldSetting[]
+}
+
+model Profile {
+  id        String    @id @default(cuid())
+  userId    String    @unique
+  fullName  String
+  birthDate DateTime?
+  gender    String?
+  phone     String?
+  address   String?
+  bloodType String?
+  updatedAt DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model MedicalRecord {
+  id          String          @id @default(cuid())
+  userId      String
+  category    MedicalCategory
+  title       String
+  description String?
+  recordedAt  DateTime?
+  status      String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, category])
+}
+
+model EmergencyContact {
+  id           String   @id @default(cuid())
+  userId       String
+  name         String
+  relationship String?
+  phone        String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model QrAccess {
+  id        String    @id @default(cuid())
+  userId    String
+  token     String    @unique // MVP: 192-bit random base64url; Future: tokenHash (SHA-256) + tokenCipher (AES-256-GCM)
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  revokedAt DateTime?
+
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessLogs QrAccessLog[]
+
+  @@index([userId, isActive])
+}
+
+model QrFieldSetting {
+  id        String   @id @default(cuid())
+  userId    String
+  fieldKey  String   // "fullName" | "bloodType" | "birthDate" | "allergies" | "conditions" | "medications" | "emergencyContacts"
+  isEnabled Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, fieldKey])
+}
+
+model QrAccessLog {
+  id         String        @id @default(cuid())
+  qrAccessId String
+  accessedAt DateTime      @default(now())
+  event      QrAccessEvent
+
+  qrAccess QrAccess @relation(fields: [qrAccessId], references: [id], onDelete: Cascade)
+
+  @@index([qrAccessId, accessedAt])
+}

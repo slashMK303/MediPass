@@ -1,0 +1,41 @@
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth";
+import DashboardNav from "@/components/DashboardNav";
+
+async function DashboardShell({ children }) {
+  const session = await getCurrentUser();
+
+  if (!session) {
+    redirect("/login");
+  }
+
+  if (session.role === "ADMIN") {
+    redirect("/admin");
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <DashboardNav userEmail={session.email} />
+      <div className="lg:pl-64 flex flex-col min-h-screen">
+        <main className="flex-1 mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}
+
+export default function DashboardLayout({ children }) {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-slate-50 text-sm text-slate-500">
+          Memuat dashboard...
+        </div>
+      }
+    >
+      <DashboardShell>{children}</DashboardShell>
+    </Suspense>
+  );
+}
