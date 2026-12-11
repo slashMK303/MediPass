@@ -3,13 +3,30 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ShieldCheck, User, Mail, Lock, AlertCircle, Loader2, ArrowLeft } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
+import AuthSplitLayout from "@/components/AuthSplitLayout";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+
+const AUTH_INPUT_CLASS =
+  "h-10 rounded-lg border border-border/80 bg-card shadow-none hover:border-primary/50 focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/20 aria-invalid:border-destructive aria-invalid:ring-destructive/20 transition-all duration-[var(--motion-duration-instant)]";
 
 function RegisterFormContent({ initialEmail }) {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -18,10 +35,16 @@ function RegisterFormContent({ initialEmail }) {
     return () => {
       setPassword("");
       setConfirmPassword("");
+      setShowPassword(false);
+      setShowConfirmPassword(false);
       setError("");
       setLoading(false);
     };
   }, []);
+
+  const isPasswordTooShort = password.length > 0 && password.length < 8;
+  const isConfirmMismatch =
+    confirmPassword.length > 0 && password !== confirmPassword;
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -62,6 +85,8 @@ function RegisterFormContent({ initialEmail }) {
       setEmail("");
       setPassword("");
       setConfirmPassword("");
+      setShowPassword(false);
+      setShowConfirmPassword(false);
       setError("");
       setLoading(false);
       window.location.assign(data.redirectTo || "/dashboard");
@@ -72,127 +97,164 @@ function RegisterFormContent({ initialEmail }) {
   }
 
   return (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {error && (
-              <div
-                role="alert"
-                className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-sm text-rose-700"
+    <form onSubmit={handleSubmit}>
+      <FieldGroup className="gap-4">
+        {error && (
+          <Alert variant="destructive" className="border-0 bg-destructive/10">
+            <AlertCircle />
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+
+        <Field className="gap-1.5">
+          <FieldLabel htmlFor="fullName">Nama Lengkap</FieldLabel>
+          <Input
+            id="fullName"
+            name="fullName"
+            type="text"
+            autoComplete="name"
+            required
+            minLength={2}
+            maxLength={100}
+            disabled={loading}
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            placeholder="Contoh: Budi Santoso"
+            className={AUTH_INPUT_CLASS}
+          />
+        </Field>
+
+        <Field className="gap-1.5">
+          <FieldLabel htmlFor="email">Email</FieldLabel>
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            disabled={loading}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="nama@email.com"
+            className={AUTH_INPUT_CLASS}
+          />
+        </Field>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <Field className="gap-1.5" data-invalid={isPasswordTooShort || undefined}>
+            <FieldLabel htmlFor="password">Kata Sandi</FieldLabel>
+            <div className="relative">
+              <Input
+                id="password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                required
+                minLength={8}
+                maxLength={128}
+                disabled={loading}
+                aria-invalid={isPasswordTooShort || undefined}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Min. 8 karakter"
+                className={`${AUTH_INPUT_CLASS} pr-9`}
+              />
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={
+                  showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"
+                }
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
               >
-                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                <span>{error}</span>
-              </div>
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+            {isPasswordTooShort && (
+              <FieldError className="text-xs">Minimal 8 karakter.</FieldError>
             )}
+          </Field>
 
-            <div>
-              <label htmlFor="fullName" className="block text-sm font-medium text-slate-700 mb-1.5">
-                Nama Lengkap
-              </label>
-              <div className="relative">
-                <User className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  id="fullName"
-                  name="fullName"
-                  type="text"
-                  autoComplete="name"
-                  required
-                  minLength={2}
-                  maxLength={100}
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Contoh: Budi Santoso"
-                  className="w-full rounded-xl border border-slate-300 bg-white pl-10 pr-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1.5">
-                Email
-              </label>
-              <div className="relative">
-                <Mail className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="nama@email.com"
-                  className="w-full rounded-xl border border-slate-300 bg-white pl-10 pr-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-slate-700 mb-1.5">
-                Kata Sandi
-              </label>
-              <div className="relative">
-                <Lock className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  id="password"
-                  name="password"
-                  type="password"
-                  autoComplete="new-password"
-                  required
-                  minLength={8}
-                  maxLength={128}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Minimal 8 karakter"
-                  className="w-full rounded-xl border border-slate-300 bg-white pl-10 pr-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label
-                htmlFor="confirmPassword"
-                className="block text-sm font-medium text-slate-700 mb-1.5"
+          <Field className="gap-1.5" data-invalid={isConfirmMismatch || undefined}>
+            <FieldLabel htmlFor="confirmPassword">Konfirmasi</FieldLabel>
+            <div className="relative">
+              <Input
+                id="confirmPassword"
+                name="confirmPassword"
+                type={showConfirmPassword ? "text" : "password"}
+                autoComplete="new-password"
+                required
+                minLength={8}
+                maxLength={128}
+                disabled={loading}
+                aria-invalid={isConfirmMismatch || undefined}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Ulangi sandi"
+                className={`${AUTH_INPUT_CLASS} pr-9`}
+              />
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => setShowConfirmPassword((prev) => !prev)}
+                aria-label={
+                  showConfirmPassword
+                    ? "Sembunyikan konfirmasi kata sandi"
+                    : "Tampilkan konfirmasi kata sandi"
+                }
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
               >
-                Konfirmasi Kata Sandi
-              </label>
-              <div className="relative">
-                <Lock className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  id="confirmPassword"
-                  name="confirmPassword"
-                  type="password"
-                  autoComplete="new-password"
-                  required
-                  minLength={8}
-                  maxLength={128}
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Ulangi kata sandi"
-                  className="w-full rounded-xl border border-slate-300 bg-white pl-10 pr-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
-                />
-              </div>
+                {showConfirmPassword ? (
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
             </div>
+            {isConfirmMismatch && (
+              <FieldError className="text-xs">Kata sandi tidak cocok.</FieldError>
+            )}
+          </Field>
+        </div>
 
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Demi privasi Anda, seluruh kolom informasi QR darurat diatur{" "}
-              <strong>non-aktif secara default</strong> hingga Anda mengaktifkannya
-              di menu QR Saya.
-            </p>
+        <FieldDescription className="rounded-lg bg-muted/60 px-3.5 py-2.5 text-xs leading-relaxed">
+          Demi privasi Anda, seluruh kolom informasi QR darurat diatur{" "}
+          <strong className="text-foreground">non-aktif secara default</strong>{" "}
+          hingga Anda mengaktifkannya di menu QR Saya.
+        </FieldDescription>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600/30 disabled:opacity-60 transition-colors"
+        <Field className="pt-1">
+          <Button
+            type="submit"
+            disabled={loading}
+            className="h-10 w-full font-semibold"
+          >
+            {loading ? (
+              <>
+                <Loader2 className="animate-spin" />
+                Mendaftarkan...
+              </>
+            ) : (
+              "Daftar Akun"
+            )}
+          </Button>
+          <FieldDescription className="text-center pt-2">
+            Sudah punya akun?{" "}
+            <Link
+              href="/login"
+              className="font-semibold text-primary underline underline-offset-4 hover:text-primary/80"
             >
-              {loading ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Mendaftarkan...
-                </>
-              ) : (
-                "Daftar Akun"
-              )}
-            </button>
-          </form>
+              Masuk di sini
+            </Link>
+          </FieldDescription>
+        </Field>
+      </FieldGroup>
+    </form>
   );
 }
 
@@ -204,50 +266,25 @@ function RegisterForm() {
 
 export default function RegisterPage() {
   return (
-    <div className="min-h-screen flex flex-col justify-center bg-slate-50 px-4 py-10">
-      <div className="mx-auto w-full max-w-md">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-slate-900 mb-6"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Kembali ke Beranda
-        </Link>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
-          <div className="flex items-center gap-2.5 mb-6">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-teal-600 text-white shadow-sm">
-              <ShieldCheck className="h-5 w-5" />
-            </span>
-            <div>
-              <h1 className="text-xl font-bold text-slate-900">Daftar Akun MediPass</h1>
-              <p className="text-xs text-slate-500">
-                Kelola informasi medis pribadi &amp; QR darurat Anda
-              </p>
+    <AuthSplitLayout
+      title="Daftar Akun MediPass"
+      description="Kelola informasi medis pribadi dan kartu QR darurat."
+    >
+      <Suspense
+        fallback={
+          <div className="space-y-4">
+            <Skeleton className="h-10 w-full rounded-lg" />
+            <Skeleton className="h-10 w-full rounded-lg" />
+            <div className="grid grid-cols-2 gap-3.5">
+              <Skeleton className="h-10 w-full rounded-lg" />
+              <Skeleton className="h-10 w-full rounded-lg" />
             </div>
+            <Skeleton className="h-10 w-full rounded-lg" />
           </div>
-
-          <Suspense
-            fallback={
-              <div className="py-8 text-center text-sm text-slate-500">
-                Memuat formulir pendaftaran...
-              </div>
-            }
-          >
-            <RegisterForm />
-          </Suspense>
-
-          <p className="mt-6 text-center text-sm text-slate-600">
-            Sudah punya akun?{" "}
-            <Link
-              href="/login"
-              className="font-semibold text-teal-700 hover:text-teal-800 hover:underline"
-            >
-              Masuk di sini
-            </Link>
-          </p>
-        </div>
-      </div>
-    </div>
+        }
+      >
+        <RegisterForm />
+      </Suspense>
+    </AuthSplitLayout>
   );
 }

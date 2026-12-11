@@ -3,10 +3,28 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ShieldCheck, Mail, Lock, AlertCircle, Loader2, ArrowLeft } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
+import AuthSplitLayout from "@/components/AuthSplitLayout";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+
+const AUTH_INPUT_CLASS =
+  "h-10 rounded-lg border border-border/80 bg-card shadow-none hover:border-primary/50 focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/20 aria-invalid:border-destructive aria-invalid:ring-destructive/20 transition-all duration-[var(--motion-duration-instant)]";
 
 function resolveSafeRedirect(nextParam, role, defaultRedirect) {
-  if (typeof nextParam !== "string" || !nextParam.startsWith("/") || nextParam.startsWith("//")) {
+  if (
+    typeof nextParam !== "string" ||
+    !nextParam.startsWith("/") ||
+    nextParam.startsWith("//")
+  ) {
     return defaultRedirect;
   }
 
@@ -20,7 +38,10 @@ function resolveSafeRedirect(nextParam, role, defaultRedirect) {
     return nextParam;
   }
 
-  if (role === "USER" && (nextParam === "/dashboard" || nextParam.startsWith("/dashboard/"))) {
+  if (
+    role === "USER" &&
+    (nextParam === "/dashboard" || nextParam.startsWith("/dashboard/"))
+  ) {
     return nextParam;
   }
 
@@ -33,6 +54,7 @@ function LoginForm() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -40,6 +62,7 @@ function LoginForm() {
   useEffect(() => {
     return () => {
       setPassword("");
+      setShowPassword(false);
       setError("");
       setLoading(false);
     };
@@ -60,17 +83,27 @@ function LoginForm() {
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        setError(data.error || "Gagal masuk. Periksa kembali email dan kata sandi Anda.");
+        setError(
+          data.error ||
+            "Gagal masuk. Periksa kembali email dan kata sandi Anda."
+        );
         setLoading(false);
         return;
       }
 
-      const defaultRedirect = data.redirectTo || (data.user?.role === "ADMIN" ? "/admin" : "/dashboard");
-      const target = resolveSafeRedirect(nextParam, data.user?.role, defaultRedirect);
+      const defaultRedirect =
+        data.redirectTo ||
+        (data.user?.role === "ADMIN" ? "/admin" : "/dashboard");
+      const target = resolveSafeRedirect(
+        nextParam,
+        data.user?.role,
+        defaultRedirect
+      );
 
       // Reset form & gunakan full navigation agar memori Activity dari sesi sebelumnya bersih
       setEmail("");
       setPassword("");
+      setShowPassword(false);
       setError("");
       setLoading(false);
       window.location.assign(target);
@@ -81,121 +114,111 @@ function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      {error && (
-        <div
-          role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-sm text-rose-700"
-        >
-          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-          <span>{error}</span>
-        </div>
-      )}
+    <form onSubmit={handleSubmit}>
+      <FieldGroup className="gap-4">
+        {error && (
+          <Alert variant="destructive" className="border-0 bg-destructive/10">
+            <AlertCircle />
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
 
-      <div>
-        <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1.5">
-          Email
-        </label>
-        <div className="relative">
-          <Mail className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
+        <Field className="gap-1.5">
+          <FieldLabel htmlFor="email">Email</FieldLabel>
+          <Input
             id="email"
             name="email"
             type="email"
             autoComplete="email"
             required
+            disabled={loading}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="nama@email.com"
-            className="w-full rounded-xl border border-slate-300 bg-white pl-10 pr-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            className={AUTH_INPUT_CLASS}
           />
-        </div>
-      </div>
+        </Field>
 
-      <div>
-        <label htmlFor="password" className="block text-sm font-medium text-slate-700 mb-1.5">
-          Kata Sandi
-        </label>
-        <div className="relative">
-          <Lock className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Masukkan kata sandi"
-            className="w-full rounded-xl border border-slate-300 bg-white pl-10 pr-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
-          />
-        </div>
-      </div>
+        <Field className="gap-1.5">
+          <FieldLabel htmlFor="password">Kata Sandi</FieldLabel>
+          <div className="relative">
+            <Input
+              id="password"
+              name="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              required
+              disabled={loading}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Masukkan kata sandi"
+              className={`${AUTH_INPUT_CLASS} pr-10`}
+            />
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={
+                showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"
+              }
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+            >
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Eye className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+        </Field>
 
-      <button
-        type="submit"
-        disabled={loading}
-        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600/30 disabled:opacity-60 transition-colors"
-      >
-        {loading ? (
-          <>
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Memproses...
-          </>
-        ) : (
-          "Masuk"
-        )}
-      </button>
+        <Field className="pt-1">
+          <Button
+            type="submit"
+            disabled={loading}
+            className="h-10 w-full font-semibold"
+          >
+            {loading ? (
+              <>
+                <Loader2 className="animate-spin" />
+                Memproses...
+              </>
+            ) : (
+              "Masuk"
+            )}
+          </Button>
+          <FieldDescription className="text-center pt-2">
+            Belum punya akun?{" "}
+            <Link
+              href="/register"
+              className="font-semibold text-primary underline underline-offset-4 hover:text-primary/80"
+            >
+              Daftar sekarang
+            </Link>
+          </FieldDescription>
+        </Field>
+      </FieldGroup>
     </form>
   );
 }
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen flex flex-col justify-center bg-slate-50 px-4 py-10">
-      <div className="mx-auto w-full max-w-md">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-slate-900 mb-6"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Kembali ke Beranda
-        </Link>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
-          <div className="flex items-center gap-2.5 mb-6">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-teal-600 text-white shadow-sm">
-              <ShieldCheck className="h-5 w-5" />
-            </span>
-            <div>
-              <h1 className="text-xl font-bold text-slate-900">Masuk ke MediPass</h1>
-              <p className="text-xs text-slate-500">
-                Akses akun pengguna atau administrator
-              </p>
-            </div>
+    <AuthSplitLayout
+      title="Masuk ke MediPass"
+      description="Akses akun pengguna atau administrator Anda."
+    >
+      <Suspense
+        fallback={
+          <div className="space-y-4">
+            <Skeleton className="h-10 w-full rounded-lg" />
+            <Skeleton className="h-10 w-full rounded-lg" />
+            <Skeleton className="h-10 w-full rounded-lg" />
           </div>
-
-          <Suspense
-            fallback={
-              <div className="py-8 text-center text-sm text-slate-500">
-                Memuat formulir login...
-              </div>
-            }
-          >
-            <LoginForm />
-          </Suspense>
-
-          <p className="mt-6 text-center text-sm text-slate-600">
-            Belum punya akun?{" "}
-            <Link
-              href="/register"
-              className="font-semibold text-teal-700 hover:text-teal-800 hover:underline"
-            >
-              Daftar sekarang
-            </Link>
-          </p>
-        </div>
-      </div>
-    </div>
+        }
+      >
+        <LoginForm />
+      </Suspense>
+    </AuthSplitLayout>
   );
 }
