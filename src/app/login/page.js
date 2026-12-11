@@ -10,7 +10,13 @@ function resolveSafeRedirect(nextParam, role, defaultRedirect) {
     return defaultRedirect;
   }
 
-  if (role === "ADMIN" && (nextParam === "/admin" || nextParam.startsWith("/admin/"))) {
+  if (
+    role === "ADMIN" &&
+    (nextParam === "/admin" ||
+      nextParam.startsWith("/admin/") ||
+      nextParam === "/dashboard" ||
+      nextParam.startsWith("/dashboard/"))
+  ) {
     return nextParam;
   }
 

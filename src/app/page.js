@@ -141,8 +141,8 @@ export default function LandingPage() {
               </Link>
 
               <p className="max-w-sm text-sm leading-relaxed text-[var(--color-text-primary)]/75">
-                Sistem informasi medis pribadi—alergi, kondisi, obat rutin, dan
-                kontak darurat—dalam satu kartu QR yang siap dipindai tanpa
+                Sistem informasi medis pribadi alergi, kondisi, obat rutin, dan
+                kontak darurat dalam satu kartu QR yang siap dipindai tanpa
                 login.
               </p>
 

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import heroHandCard from "../../public/images/hero-hand-card.png";
+import heroHandCard from "../../public/images/card.png";
 
 export default function LandingHeroCard() {
   return (

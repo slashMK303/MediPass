@@ -483,20 +483,23 @@ describe('MediPass Acceptance Tests (AT-01 s.d. AT-07)', () => {
     const userToAdmin = await apiFetch('/api/admin/users', { cookie: userBCookie });
     assert.equal(userToAdmin.status, 403);
 
-    // ADMIN mencoba mengakses endpoint medis/profil/QR -> 403
-    for (const endpoint of [
-      '/api/profile',
-      '/api/medical-records',
-      '/api/emergency-contacts',
-      '/api/qr',
-    ]) {
-      const adminToMedical = await apiFetch(endpoint, { cookie: adminCookie });
-      assert.equal(
-        adminToMedical.status,
-        403,
-        `ADMIN harus ditolak (403) pada endpoint medis ${endpoint}`
-      );
-    }
+    // ADMIN dapat mengakses data pribadinya sendiri, tetapi tetap terisolasi anti-IDOR dari data medis User A
+    const adminOwnProfile = await apiFetch('/api/profile', { cookie: adminCookie });
+    assert.equal(adminOwnProfile.status, 200);
+
+    const adminIdorMed = await apiFetch(`/api/medical-records/${allergyRecordId}`, {
+      method: 'PATCH',
+      cookie: adminCookie,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: 'Diubah Admin' }),
+    });
+    assert.equal(adminIdorMed.status, 404);
+
+    const adminIdorContact = await apiFetch(`/api/emergency-contacts/${emergencyContactId}`, {
+      method: 'DELETE',
+      cookie: adminCookie,
+    });
+    assert.equal(adminIdorContact.status, 404);
 
     // ADMIN bisa melihat daftar akun minimal & menonaktifkan User B
     const adminList = await apiFetch('/api/admin/users', { cookie: adminCookie });

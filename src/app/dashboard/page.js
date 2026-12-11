@@ -26,9 +26,6 @@ async function DashboardSummaryContent() {
   if (!session) {
     redirect("/login");
   }
-  if (session.role === "ADMIN") {
-    redirect("/admin");
-  }
 
   const [profile, medicalGroups, contactCount, activeQr, enabledFieldsCount] =
     await Promise.all([

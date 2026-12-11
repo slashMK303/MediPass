@@ -10,13 +10,9 @@ async function DashboardShell({ children }) {
     redirect("/login");
   }
 
-  if (session.role === "ADMIN") {
-    redirect("/admin");
-  }
-
   return (
     <div className="min-h-screen bg-[var(--color-surface-raised)]">
-      <DashboardNav userEmail={session.email} />
+      <DashboardNav userEmail={session.email} role={session.role} />
       <div className="lg:pl-64 flex flex-col min-h-screen">
         <main className="flex-1 w-full px-4 sm:px-6 lg:px-10 py-6 sm:py-8">
           {children}

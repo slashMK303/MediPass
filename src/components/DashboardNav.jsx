@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -8,24 +8,40 @@ import {
   User,
   HeartPulse,
   QrCode,
+  Users,
   LogOut,
   Menu,
   X,
   ShieldCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 
-const MENU_ITEMS = [
+const USER_MENU_ITEMS = [
   { href: "/dashboard", label: "Ringkasan", icon: LayoutDashboard },
   { href: "/dashboard/profil", label: "Profil", icon: User },
   { href: "/dashboard/medis", label: "Medis & Kontak", icon: HeartPulse },
   { href: "/dashboard/qr", label: "QR Saya", icon: QrCode },
 ];
 
-export default function DashboardNav({ userEmail }) {
+const ADMIN_MENU_ITEM = {
+  href: "/admin",
+  label: "Kelola User",
+  icon: Users,
+  isAdmin: true,
+};
+
+export default function DashboardNav({ userEmail, role = "USER" }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+
+  const menuItems = useMemo(() => {
+    if (role === "ADMIN") {
+      return [...USER_MENU_ITEMS, ADMIN_MENU_ITEM];
+    }
+    return USER_MENU_ITEMS;
+  }, [role]);
 
   useEffect(() => {
     return () => {
@@ -46,7 +62,7 @@ export default function DashboardNav({ userEmail }) {
     try {
       await fetch("/api/auth/logout", { method: "POST" });
     } finally {
-      // Full navigation agar seluruh state medis di memori Activity cache terhapus bersih
+      // Full navigation agar seluruh state di memori Activity cache terhapus bersih
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.assign("/login");
     }
@@ -57,7 +73,10 @@ export default function DashboardNav({ userEmail }) {
       {/* Topbar Mobile */}
       <header className="no-print lg:hidden sticky top-0 z-30 bg-card">
         <div className="px-4 h-16 flex items-center justify-between">
-          <Link href="/dashboard" className="flex items-center gap-2.5">
+          <Link
+            href={role === "ADMIN" ? "/admin" : "/dashboard"}
+            className="flex items-center gap-2.5"
+          >
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <ShieldCheck className="h-4 w-4" />
             </span>
@@ -79,7 +98,7 @@ export default function DashboardNav({ userEmail }) {
 
         {mobileOpen && (
           <nav className="bg-card px-3 pb-4 pt-1 space-y-1">
-            {MENU_ITEMS.map((item) => {
+            {menuItems.map((item) => {
               const Icon = item.icon;
               const active = isActive(item.href);
               return (
@@ -87,14 +106,24 @@ export default function DashboardNav({ userEmail }) {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                  className={`flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
                     active
                       ? "bg-primary/10 text-primary font-semibold"
                       : "text-foreground/75 hover:bg-muted"
                   }`}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  {item.label}
+                  <span className="flex items-center gap-3">
+                    <Icon className="h-4 w-4 shrink-0" />
+                    {item.label}
+                  </span>
+                  {item.isAdmin && (
+                    <Badge
+                      variant="secondary"
+                      className="bg-[var(--color-surface-strong)] text-white text-[10px] px-1.5 py-0"
+                    >
+                      Admin
+                    </Badge>
+                  )}
                 </Link>
               );
             })}
@@ -129,38 +158,58 @@ export default function DashboardNav({ userEmail }) {
               MediPass
             </span>
             <span className="block text-[11px] text-muted-foreground mt-1">
-              Dashboard Pribadi
+              {role === "ADMIN" ? "Admin & Medis Pribadi" : "Dashboard Pribadi"}
             </span>
           </div>
         </div>
 
         <nav className="flex-1 px-3 py-3 space-y-1">
-          {MENU_ITEMS.map((item) => {
+          {menuItems.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                className={`flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
                   active
                     ? "bg-primary/10 text-primary font-semibold"
                     : "text-foreground/75 hover:bg-muted"
                 }`}
               >
-                <Icon className="h-4 w-4 shrink-0" />
-                {item.label}
+                <span className="flex items-center gap-3">
+                  <Icon className="h-4 w-4 shrink-0" />
+                  {item.label}
+                </span>
+                {item.isAdmin && (
+                  <Badge
+                    variant="secondary"
+                    className="bg-[var(--color-surface-strong)] text-white text-[10px] px-1.5 py-0"
+                  >
+                    Admin
+                  </Badge>
+                )}
               </Link>
             );
           })}
         </nav>
 
         <div className="p-3">
-          <div className="rounded-xl bg-muted/60 px-3 py-2.5 mb-2">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              Akun Aktif
-            </p>
-            <p className="text-xs font-medium text-foreground truncate mt-0.5">
+          <div className="rounded-xl bg-muted/60 px-3 py-2.5 mb-2 space-y-1">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Akun Aktif
+              </p>
+              {role === "ADMIN" && (
+                <Badge
+                  variant="secondary"
+                  className="bg-[var(--color-surface-strong)] text-white text-[10px] px-1.5 py-0"
+                >
+                  ADMIN
+                </Badge>
+              )}
+            </div>
+            <p className="text-xs font-medium text-foreground truncate">
               {userEmail}
             </p>
           </div>

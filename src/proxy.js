@@ -103,10 +103,6 @@ export async function proxy(request) {
       return NextResponse.redirect(loginUrl);
     }
 
-    if (isDashboardRoute && session.role !== 'USER') {
-      return NextResponse.redirect(new URL('/admin', request.url));
-    }
-
     if (isAdminRoute && session.role !== 'ADMIN') {
       return NextResponse.redirect(new URL('/dashboard', request.url));
     }

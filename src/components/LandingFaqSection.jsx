@@ -20,7 +20,7 @@ const FAQ_ITEMS = [
         id: "kontrol-privasi",
         question:
             "Bagaimana jika saya tidak ingin semua data medis terlihat publik?",
-        answer: "Anda memiliki kendali penuh. Saat pertama kali mendaftar, seluruh kolom informasi diatur non-aktif secara default. Melalui menu QR Saya, Anda bisa memilih kolom mana saja yang diizinkan tampil—kolom yang tidak diaktifkan tidak akan dikirim oleh server ke halaman publik.",
+        answer: "Anda memiliki kendali penuh. Saat pertama kali mendaftar, seluruh kolom informasi diatur non-aktif secara default. Melalui menu QR Saya, Anda bisa memilih kolom mana saja yang diizinkan tampil kolom yang tidak diaktifkan tidak akan dikirim oleh server ke halaman publik.",
     },
     {
         id: "rotasi-cabut-qr",

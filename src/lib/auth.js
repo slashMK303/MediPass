@@ -186,9 +186,9 @@ export async function getCurrentUser() {
 }
 
 /**
- * Guard untuk route & API khusus akun pengguna (role USER).
- * Menolak permintaan tanpa sesi (401) dan menolak role ADMIN (403) agar
- * admin tidak dapat mengakses data medis pribadi pengguna.
+ * Guard untuk route & API pemilik data pribadi (role USER atau ADMIN).
+ * Menolak permintaan tanpa sesi (401) atau role di luar VALID_ROLES (403).
+ * Isolasi data tetap dijamin oleh filter userId: session.userId di setiap query.
  */
 export async function requireUser() {
   const session = await getCurrentUser();
@@ -196,8 +196,8 @@ export async function requireUser() {
     throw new AuthError('Autentikasi diperlukan. Silakan masuk terlebih dahulu.', 401, 'UNAUTHORIZED');
   }
 
-  if (session.role !== 'USER') {
-    throw new AuthError('Akses ditolak. Endpoint ini khusus untuk akun pengguna.', 403, 'FORBIDDEN');
+  if (!VALID_ROLES.has(session.role)) {
+    throw new AuthError('Akses ditolak. Peran akun tidak valid.', 403, 'FORBIDDEN');
   }
 
   return session;
