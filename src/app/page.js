@@ -12,7 +12,7 @@ const FOOTER_LINK_GROUPS = [
       { label: "Ringkasan Medis", href: "/dashboard" },
       { label: "Profil Pribadi", href: "/dashboard/profil" },
       { label: "Catatan Alergi & Obat", href: "/dashboard/medis" },
-      { label: "Kontak Darurat", href: "/dashboard/kontak" },
+      { label: "Kontak Darurat", href: "/dashboard/medis#kontak-darurat" },
       { label: "QR Saya & Cetak Kartu", href: "/dashboard/qr" },
     ],
   },

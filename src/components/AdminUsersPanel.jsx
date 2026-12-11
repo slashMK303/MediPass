@@ -12,6 +12,35 @@ import {
   UserCheck,
   UserX,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Empty,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 function formatDateId(iso) {
   if (!iso) return "-";
@@ -30,6 +59,7 @@ export default function AdminUsersPanel({ adminEmail, currentAdminId }) {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busyUserId, setBusyUserId] = useState(null);
+  const [confirmTargetUser, setConfirmTargetUser] = useState(null);
   const [loggingOut, setLoggingOut] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -61,16 +91,16 @@ export default function AdminUsersPanel({ adminEmail, currentAdminId }) {
     fetchUsers();
     return () => {
       active = false;
+      setConfirmTargetUser(null);
     };
   }, []);
 
-  async function handleToggleActive(user) {
-    const nextStatus = !user.isActive;
-    const actionLabel = nextStatus ? "mengaktifkan" : "menonaktifkan";
+  async function handleConfirmToggleActive(event) {
+    event.preventDefault();
+    if (!confirmTargetUser) return;
 
-    if (!window.confirm(`Apakah Anda yakin ingin ${actionLabel} akun ${user.email}?`)) {
-      return;
-    }
+    const user = confirmTargetUser;
+    const nextStatus = !user.isActive;
 
     setError("");
     setSuccess("");
@@ -90,6 +120,7 @@ export default function AdminUsersPanel({ adminEmail, currentAdminId }) {
       if (!res.ok) {
         setError(data.error || "Gagal mengubah status akun.");
         setBusyUserId(null);
+        setConfirmTargetUser(null);
         return;
       }
 
@@ -100,9 +131,11 @@ export default function AdminUsersPanel({ adminEmail, currentAdminId }) {
       }
       setSuccess(data.message || "Status akun berhasil diperbarui.");
       setBusyUserId(null);
+      setConfirmTargetUser(null);
     } catch {
       setError("Tidak dapat terhubung ke server.");
       setBusyUserId(null);
+      setConfirmTargetUser(null);
     }
   }
 
@@ -118,92 +151,104 @@ export default function AdminUsersPanel({ adminEmail, currentAdminId }) {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      {/* Header */}
-      <header className="border-b border-slate-200 bg-white sticky top-0 z-20">
+    <div className="min-h-screen bg-[var(--color-surface-raised)]">
+      {/* Header tanpa border */}
+      <header className="bg-card sticky top-0 z-20">
         <div className="w-full px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-surface-strong)] text-white">
               <ShieldCheck className="h-5 w-5" />
             </span>
             <div>
-              <span className="block text-base font-bold text-slate-900 leading-none">
+              <span className="block text-base font-bold tracking-tight text-foreground leading-none">
                 MediPass Admin
               </span>
-              <span className="block text-[11px] text-slate-500 mt-0.5 truncate max-w-[200px] sm:max-w-xs">
+              <span className="block text-xs text-muted-foreground mt-0.5 truncate max-w-[200px] sm:max-w-xs">
                 {adminEmail}
               </span>
             </div>
           </div>
 
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={handleLogout}
             disabled={loggingOut}
-            className="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-60 transition-colors"
+            className="bg-destructive/10 text-destructive hover:bg-destructive/15 hover:text-destructive font-semibold"
           >
-            <LogOut className="h-4 w-4" />
+            <LogOut />
             {loggingOut ? "Keluar..." : "Keluar"}
-          </button>
+          </Button>
         </div>
       </header>
 
-      <main className="w-full px-4 sm:px-6 lg:px-10 py-8 space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2.5">
-            <Users className="h-6 w-6 text-teal-700" />
+      <main className="w-full px-4 sm:px-6 lg:px-10 py-6 sm:py-8 space-y-6">
+        <header className="space-y-1">
+          <p className="text-xs font-bold uppercase tracking-widest text-primary">
+            Panel Administrator
+          </p>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
             Manajemen Status Akun
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-muted-foreground">
             Kelola status aktif akun pengguna MediPass.
           </p>
-        </div>
+        </header>
 
         {/* Batasan Privasi Admin */}
-        <div className="rounded-2xl border border-sky-200 bg-sky-50 p-4 flex items-start gap-3">
-          <Lock className="h-5 w-5 text-sky-800 shrink-0 mt-0.5" />
-          <p className="text-xs sm:text-sm text-sky-900 leading-relaxed">
-            <strong>Isolasi Privasi Medis:</strong> Peran Administrator hanya
-            memiliki akses terhadap email, peran, dan status aktif akun. Data
-            medis pribadi, kontak darurat, serta token QR pengguna tidak dapat
-            diakses dari panel ini.
-          </p>
-        </div>
+        <Alert className="border-0 bg-sky-50/90 text-sky-900">
+          <Lock className="h-4 w-4 text-sky-800" />
+          <AlertDescription className="text-xs sm:text-sm text-sky-900 leading-relaxed">
+            <span>
+              <strong className="font-semibold">Isolasi Privasi Medis:</strong>{" "}
+              Peran Administrator hanya memiliki akses terhadap email, peran,
+              dan status aktif akun. Data medis pribadi, kontak darurat, serta
+              token QR pengguna tidak dapat diakses dari panel ini.
+            </span>
+          </AlertDescription>
+        </Alert>
 
         {error && (
-          <div
-            role="alert"
-            className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
-          >
-            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-            <span>{error}</span>
-          </div>
+          <Alert variant="destructive" className="border-0 bg-destructive/10">
+            <AlertCircle />
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         )}
 
         {success && (
-          <div
-            role="status"
-            className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
-          >
-            <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
-            <span>{success}</span>
-          </div>
+          <Alert role="status" className="border-0 bg-primary/10 text-primary">
+            <CheckCircle2 className="text-primary" />
+            <AlertDescription className="text-primary font-medium">
+              {success}
+            </AlertDescription>
+          </Alert>
         )}
 
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+        <Card className="border-0 shadow-none overflow-hidden py-0">
           {loading ? (
-            <div className="p-12 flex items-center justify-center gap-2 text-sm text-slate-500">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Memuat daftar akun...
-            </div>
+            <CardContent className="p-6 space-y-3">
+              <Skeleton className="h-12 w-full rounded-lg" />
+              <Skeleton className="h-12 w-full rounded-lg" />
+              <Skeleton className="h-12 w-full rounded-lg" />
+            </CardContent>
           ) : users.length === 0 ? (
-            <div className="p-10 text-center text-sm text-slate-500">
-              Belum ada akun terdaftar.
-            </div>
+            <CardContent className="p-6">
+              <Empty className="border-0 py-8">
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <Users />
+                  </EmptyMedia>
+                  <EmptyTitle className="text-base font-semibold">
+                    Belum ada akun terdaftar.
+                  </EmptyTitle>
+                </EmptyHeader>
+              </Empty>
+            </CardContent>
           ) : (
             <>
               {/* Tampilan Kartu untuk Mobile (375px) */}
-              <ul className="divide-y divide-slate-100 md:hidden">
+              <ul className="divide-y divide-border/40 md:hidden">
                 {users.map((user) => {
                   const isSelf = user.id === currentAdminId;
                   const isBusy = busyUserId === user.id;
@@ -212,62 +257,69 @@ export default function AdminUsersPanel({ adminEmail, currentAdminId }) {
                     <li key={user.id} className="p-4 space-y-3">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="font-semibold text-slate-900 truncate">
+                          <p className="font-bold text-foreground truncate">
                             {user.fullName || "Tanpa Nama"}
                           </p>
-                          <p className="text-xs text-slate-500 break-all">
+                          <p className="text-xs text-muted-foreground break-all">
                             {user.email}
                           </p>
                         </div>
-                        <span
-                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold shrink-0 ${
+                        <Badge
+                          variant={user.role === "ADMIN" ? "default" : "secondary"}
+                          className={
                             user.role === "ADMIN"
-                              ? "bg-slate-900 text-white"
-                              : "bg-slate-100 text-slate-700"
-                          }`}
+                              ? "bg-[var(--color-surface-strong)] text-white shrink-0"
+                              : "shrink-0"
+                          }
                         >
                           {user.role}
-                        </span>
+                        </Badge>
                       </div>
 
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                           {user.isActive ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                              <UserCheck className="h-3.5 w-3.5" />
+                            <Badge
+                              variant="secondary"
+                              className="bg-primary/10 text-primary border-transparent font-semibold"
+                            >
+                              <UserCheck />
                               Aktif
-                            </span>
+                            </Badge>
                           ) : (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 border border-rose-200 px-2.5 py-0.5 text-xs font-semibold text-rose-700">
-                              <UserX className="h-3.5 w-3.5" />
+                            <Badge
+                              variant="secondary"
+                              className="bg-destructive/10 text-destructive border-transparent font-semibold"
+                            >
+                              <UserX />
                               Non-aktif
-                            </span>
+                            </Badge>
                           )}
-                          <span className="text-xs text-slate-500">
+                          <span className="text-xs font-mono tabular-nums text-muted-foreground">
                             {formatDateId(user.createdAt)}
                           </span>
                         </div>
 
                         {isSelf ? (
-                          <span className="text-xs text-slate-400 italic">
+                          <span className="text-xs text-muted-foreground italic">
                             Akun Anda
                           </span>
                         ) : (
-                          <button
+                          <Button
                             type="button"
-                            onClick={() => handleToggleActive(user)}
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setConfirmTargetUser(user)}
                             disabled={isBusy}
-                            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-60 ${
+                            className={
                               user.isActive
-                                ? "border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
-                                : "border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                            }`}
+                                ? "bg-destructive/10 text-destructive hover:bg-destructive/15 hover:text-destructive font-semibold"
+                                : "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary font-semibold"
+                            }
                           >
-                            {isBusy && (
-                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            )}
+                            {isBusy && <Loader2 className="animate-spin" />}
                             {user.isActive ? "Nonaktifkan" : "Aktifkan"}
-                          </button>
+                          </Button>
                         )}
                       </div>
                     </li>
@@ -275,91 +327,168 @@ export default function AdminUsersPanel({ adminEmail, currentAdminId }) {
                 })}
               </ul>
 
-              {/* Tampilan Tabel untuk Desktop */}
-              <div className="hidden md:block overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                      <th className="px-5 py-3.5">Pengguna</th>
-                      <th className="px-5 py-3.5">Peran</th>
-                      <th className="px-5 py-3.5">Status</th>
-                      <th className="px-5 py-3.5">Terdaftar</th>
-                      <th className="px-5 py-3.5 text-right">Aksi</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 text-sm">
+              {/* Tampilan Tabel shadcn untuk Desktop */}
+              <div className="hidden md:block">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="border-border/50 bg-muted/40 hover:bg-muted/40">
+                      <TableHead className="px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                        Pengguna
+                      </TableHead>
+                      <TableHead className="px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                        Peran
+                      </TableHead>
+                      <TableHead className="px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                        Status
+                      </TableHead>
+                      <TableHead className="px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                        Terdaftar
+                      </TableHead>
+                      <TableHead className="px-6 py-3.5 text-right text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                        Aksi
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                     {users.map((user) => {
                       const isSelf = user.id === currentAdminId;
                       const isBusy = busyUserId === user.id;
 
                       return (
-                        <tr key={user.id} className="hover:bg-slate-50/70">
-                          <td className="px-5 py-4">
-                            <p className="font-semibold text-slate-900">
+                        <TableRow
+                          key={user.id}
+                          className="border-border/40 hover:bg-muted/30"
+                        >
+                          <TableCell className="px-6 py-4">
+                            <p className="font-bold text-foreground">
                               {user.fullName || "Tanpa Nama"}
                             </p>
-                            <p className="text-xs text-slate-500">{user.email}</p>
-                          </td>
-                          <td className="px-5 py-4 whitespace-nowrap">
-                            <span
-                              className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                            <p className="text-xs text-muted-foreground">
+                              {user.email}
+                            </p>
+                          </TableCell>
+                          <TableCell className="px-6 py-4 whitespace-nowrap">
+                            <Badge
+                              variant={
+                                user.role === "ADMIN" ? "default" : "secondary"
+                              }
+                              className={
                                 user.role === "ADMIN"
-                                  ? "bg-slate-900 text-white"
-                                  : "bg-slate-100 text-slate-700"
-                              }`}
+                                  ? "bg-[var(--color-surface-strong)] text-white"
+                                  : ""
+                              }
                             >
                               {user.role}
-                            </span>
-                          </td>
-                          <td className="px-5 py-4 whitespace-nowrap">
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="px-6 py-4 whitespace-nowrap">
                             {user.isActive ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                                <UserCheck className="h-3.5 w-3.5" />
+                              <Badge
+                                variant="secondary"
+                                className="bg-primary/10 text-primary border-transparent font-semibold"
+                              >
+                                <UserCheck />
                                 Aktif
-                              </span>
+                              </Badge>
                             ) : (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 border border-rose-200 px-2.5 py-0.5 text-xs font-semibold text-rose-700">
-                                <UserX className="h-3.5 w-3.5" />
+                              <Badge
+                                variant="secondary"
+                                className="bg-destructive/10 text-destructive border-transparent font-semibold"
+                              >
+                                <UserX />
                                 Non-aktif
-                              </span>
+                              </Badge>
                             )}
-                          </td>
-                          <td className="px-5 py-4 text-xs text-slate-600 whitespace-nowrap">
+                          </TableCell>
+                          <TableCell className="px-6 py-4 text-xs font-mono tabular-nums text-muted-foreground whitespace-nowrap">
                             {formatDateId(user.createdAt)}
-                          </td>
-                          <td className="px-5 py-4 text-right whitespace-nowrap">
+                          </TableCell>
+                          <TableCell className="px-6 py-4 text-right whitespace-nowrap">
                             {isSelf ? (
-                              <span className="text-xs text-slate-400 italic">
+                              <span className="text-xs text-muted-foreground italic">
                                 Akun Anda
                               </span>
                             ) : (
-                              <button
+                              <Button
                                 type="button"
-                                onClick={() => handleToggleActive(user)}
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => setConfirmTargetUser(user)}
                                 disabled={isBusy}
-                                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-60 ${
+                                className={
                                   user.isActive
-                                    ? "border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
-                                    : "border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                                }`}
+                                    ? "bg-destructive/10 text-destructive hover:bg-destructive/15 hover:text-destructive font-semibold"
+                                    : "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary font-semibold"
+                                }
                               >
-                                {isBusy && (
-                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                )}
+                                {isBusy && <Loader2 className="animate-spin" />}
                                 {user.isActive ? "Nonaktifkan" : "Aktifkan"}
-                              </button>
+                              </Button>
                             )}
-                          </td>
-                        </tr>
+                          </TableCell>
+                        </TableRow>
                       );
                     })}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
             </>
           )}
-        </div>
+        </Card>
       </main>
+
+      {/* Dialog Konfirmasi Aktivasi/Nonaktifkan Akun shadcn AlertDialog */}
+      <AlertDialog
+        open={Boolean(confirmTargetUser)}
+        onOpenChange={(open) => {
+          if (!open && !busyUserId) {
+            setConfirmTargetUser(null);
+          }
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {confirmTargetUser?.isActive
+                ? "Nonaktifkan Akun Pengguna?"
+                : "Aktifkan Akun Pengguna?"}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirmTargetUser?.isActive ? (
+                <>
+                  Akun{" "}
+                  <strong className="text-foreground">
+                    {confirmTargetUser?.email}
+                  </strong>{" "}
+                  akan dinonaktifkan dan tidak dapat masuk ke sistem sampai
+                  diaktifkan kembali.
+                </>
+              ) : (
+                <>
+                  Akun{" "}
+                  <strong className="text-foreground">
+                    {confirmTargetUser?.email}
+                  </strong>{" "}
+                  akan diaktifkan kembali agar pengguna dapat masuk ke sistem.
+                </>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={Boolean(busyUserId)}>
+              Batal
+            </AlertDialogCancel>
+            <AlertDialogAction
+              variant={confirmTargetUser?.isActive ? "destructive" : "default"}
+              onClick={handleConfirmToggleActive}
+              disabled={Boolean(busyUserId)}
+            >
+              {busyUserId && <Loader2 className="animate-spin" />}
+              {confirmTargetUser?.isActive ? "Ya, Nonaktifkan" : "Ya, Aktifkan"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

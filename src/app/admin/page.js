@@ -26,7 +26,7 @@ export default function AdminPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-slate-50 text-sm text-slate-500">
+        <div className="min-h-screen flex items-center justify-center bg-[var(--color-surface-raised)] text-sm text-muted-foreground">
           Memuat panel administrator...
         </div>
       }

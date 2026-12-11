@@ -7,19 +7,18 @@ import {
   LayoutDashboard,
   User,
   HeartPulse,
-  PhoneCall,
   QrCode,
   LogOut,
   Menu,
   X,
   ShieldCheck,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const MENU_ITEMS = [
   { href: "/dashboard", label: "Ringkasan", icon: LayoutDashboard },
   { href: "/dashboard/profil", label: "Profil", icon: User },
-  { href: "/dashboard/medis", label: "Medis", icon: HeartPulse },
-  { href: "/dashboard/kontak", label: "Kontak", icon: PhoneCall },
+  { href: "/dashboard/medis", label: "Medis & Kontak", icon: HeartPulse },
   { href: "/dashboard/qr", label: "QR Saya", icon: QrCode },
 ];
 
@@ -56,27 +55,30 @@ export default function DashboardNav({ userEmail }) {
   return (
     <>
       {/* Topbar Mobile */}
-      <header className="no-print lg:hidden sticky top-0 z-30 border-b border-slate-200 bg-white">
-        <div className="px-4 h-14 flex items-center justify-between">
-          <Link href="/dashboard" className="flex items-center gap-2">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-teal-600 text-white">
+      <header className="no-print lg:hidden sticky top-0 z-30 bg-card">
+        <div className="px-4 h-16 flex items-center justify-between">
+          <Link href="/dashboard" className="flex items-center gap-2.5">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <ShieldCheck className="h-4 w-4" />
             </span>
-            <span className="font-bold text-slate-900">MediPass</span>
+            <span className="font-bold tracking-tight text-foreground">
+              MediPass
+            </span>
           </Link>
 
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex items-center justify-center rounded-lg p-2 text-slate-600 hover:bg-slate-100"
             aria-label={mobileOpen ? "Tutup menu" : "Buka menu"}
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          </Button>
         </div>
 
         {mobileOpen && (
-          <nav className="border-t border-slate-200 bg-white px-3 py-3 space-y-1">
+          <nav className="bg-card px-3 pb-4 pt-1 space-y-1">
             {MENU_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = isActive(item.href);
@@ -85,10 +87,10 @@ export default function DashboardNav({ userEmail }) {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                  className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
                     active
-                      ? "bg-teal-50 text-teal-700"
-                      : "text-slate-700 hover:bg-slate-100"
+                      ? "bg-primary/10 text-primary font-semibold"
+                      : "text-foreground/75 hover:bg-muted"
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
@@ -97,41 +99,42 @@ export default function DashboardNav({ userEmail }) {
               );
             })}
 
-            <div className="pt-2 mt-2 border-t border-slate-200">
-              <p className="px-3 py-1 text-xs text-slate-500 truncate">
+            <div className="pt-3 mt-2 bg-muted/40 rounded-xl p-2 space-y-1">
+              <p className="px-2.5 py-1 text-xs text-muted-foreground truncate">
                 {userEmail}
               </p>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
                 onClick={handleLogout}
                 disabled={loggingOut}
-                className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-50 transition-colors disabled:opacity-60"
+                className="w-full justify-start gap-3 text-destructive hover:bg-destructive/10 hover:text-destructive font-medium"
               >
                 <LogOut className="h-4 w-4 shrink-0" />
                 {loggingOut ? "Keluar..." : "Keluar"}
-              </button>
+              </Button>
             </div>
           </nav>
         )}
       </header>
 
       {/* Sidebar Desktop */}
-      <aside className="no-print hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-slate-200 bg-white">
-        <div className="h-16 px-5 flex items-center gap-2.5 border-b border-slate-200">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-teal-600 text-white">
+      <aside className="no-print hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-card">
+        <div className="h-18 px-5 flex items-center gap-3">
+          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
             <ShieldCheck className="h-5 w-5" />
           </span>
           <div>
-            <span className="block text-base font-bold text-slate-900 leading-none">
+            <span className="block text-base font-bold tracking-tight text-foreground leading-none">
               MediPass
             </span>
-            <span className="block text-[11px] text-slate-500 mt-0.5">
+            <span className="block text-[11px] text-muted-foreground mt-1">
               Dashboard Pribadi
             </span>
           </div>
         </div>
 
-        <nav className="flex-1 px-3 py-4 space-y-1">
+        <nav className="flex-1 px-3 py-3 space-y-1">
           {MENU_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.href);
@@ -141,8 +144,8 @@ export default function DashboardNav({ userEmail }) {
                 href={item.href}
                 className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
                   active
-                    ? "bg-teal-50 text-teal-700"
-                    : "text-slate-700 hover:bg-slate-100"
+                    ? "bg-primary/10 text-primary font-semibold"
+                    : "text-foreground/75 hover:bg-muted"
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />
@@ -152,24 +155,25 @@ export default function DashboardNav({ userEmail }) {
           })}
         </nav>
 
-        <div className="p-3 border-t border-slate-200">
-          <div className="px-3 py-2 mb-1">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+        <div className="p-3">
+          <div className="rounded-xl bg-muted/60 px-3 py-2.5 mb-2">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               Akun Aktif
             </p>
-            <p className="text-xs font-medium text-slate-700 truncate mt-0.5">
+            <p className="text-xs font-medium text-foreground truncate mt-0.5">
               {userEmail}
             </p>
           </div>
-          <button
+          <Button
             type="button"
+            variant="ghost"
             onClick={handleLogout}
             disabled={loggingOut}
-            className="w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-50 transition-colors disabled:opacity-60"
+            className="w-full justify-start gap-3 text-destructive hover:bg-destructive/10 hover:text-destructive font-semibold"
           >
             <LogOut className="h-4 w-4 shrink-0" />
             {loggingOut ? "Keluar..." : "Keluar"}
-          </button>
+          </Button>
         </div>
       </aside>
     </>
