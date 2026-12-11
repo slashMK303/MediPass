@@ -18,7 +18,7 @@ const inter = Inter({
 });
 
 export const metadata = {
-  title: "MediPass — Informasi Medis Pribadi & QR Darurat",
+  title: "MediPass",
   description:
     "Sistem Informasi Medis Pribadi Berbasis Web dengan Akses Informasi Darurat melalui QR Code.",
 };

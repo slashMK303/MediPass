@@ -58,16 +58,13 @@ export default function LandingFaqSection() {
                 <div className="grid gap-10 lg:grid-cols-12 items-start">
                     {/* Kolom Kiri: Pengantar & CTA */}
                     <div className="lg:col-span-5">
-                        <p className="text-[length:var(--font-size-xs)] font-bold uppercase tracking-widest text-[var(--color-accent-medical)]">
-                            FAQ
-                        </p>
                         <h2
                             id="heading-faq"
-                            className="mt-2 text-3xl sm:text-[length:var(--font-size-lg)] font-bold tracking-tight leading-tight"
+                            className="text-3xl sm:text-[length:var(--font-size-lg)] font-bold tracking-tight leading-tight"
                         >
                             Pertanyaan yang sering diajukan.
                         </h2>
-                        <p className="mt-3 text-[length:var(--font-size-sm)] leading-relaxed opacity-80">
+                        <p className="mt-4 max-w-md text-[length:var(--font-size-sm)] leading-relaxed opacity-80">
                             Pahami bagaimana MediPass menjaga privasi data medis
                             Anda sekaligus memastikan akses cepat saat kondisi
                             darurat.
@@ -126,12 +123,19 @@ export default function LandingFaqSection() {
                                         id={panelId}
                                         role="region"
                                         aria-labelledby={buttonId}
-                                        hidden={!isOpen}
-                                        className="px-2 pb-5"
+                                        aria-hidden={!isOpen}
+                                        inert={!isOpen || undefined}
+                                        className={`grid transition-[grid-template-rows,opacity] duration-[var(--motion-duration-instant)] ease-out motion-reduce:transition-none ${
+                                            isOpen
+                                                ? "grid-rows-[1fr] opacity-100"
+                                                : "grid-rows-[0fr] opacity-0"
+                                        }`}
                                     >
-                                        <p className="text-[length:var(--font-size-xs)] sm:text-[length:var(--font-size-sm)] leading-relaxed opacity-85 break-words">
-                                            {item.answer}
-                                        </p>
+                                        <div className="overflow-hidden">
+                                            <p className="px-2 pb-5 text-[length:var(--font-size-xs)] sm:text-[length:var(--font-size-sm)] leading-relaxed opacity-85 break-words">
+                                                {item.answer}
+                                            </p>
+                                        </div>
                                     </div>
                                 </div>
                             );

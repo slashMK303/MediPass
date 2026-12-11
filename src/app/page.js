@@ -1,8 +1,32 @@
 import Link from "next/link";
-import { AlertTriangle, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import LandingHeroCard from "@/components/LandingHeroCard";
 import LandingWorkflowSection from "@/components/LandingWorkflowSection";
 import LandingFaqSection from "@/components/LandingFaqSection";
+import LandingFooterQuickRegister from "@/components/LandingFooterQuickRegister";
+
+const FOOTER_LINK_GROUPS = [
+  {
+    title: "Menu MediPass",
+    items: [
+      { label: "Ringkasan Medis", href: "/dashboard" },
+      { label: "Profil Pribadi", href: "/dashboard/profil" },
+      { label: "Catatan Alergi & Obat", href: "/dashboard/medis" },
+      { label: "Kontak Darurat", href: "/dashboard/kontak" },
+      { label: "QR Saya & Cetak Kartu", href: "/dashboard/qr" },
+    ],
+  },
+  {
+    title: "Navigasi",
+    items: [
+      { label: "Beranda", href: "#welcome-heading" },
+      { label: "Alur Kerja", href: "#alur-kerja" },
+      { label: "FAQ", href: "#faq" },
+      { label: "Masuk Akun", href: "/login" },
+      { label: "Daftar Gratis", href: "/register" },
+    ],
+  },
+];
 
 export default function LandingPage() {
   return (
@@ -97,15 +121,16 @@ export default function LandingPage() {
       </main>
 
       {/* =========================================================
-          FOOTER + DISCLAIMER MEDIS
+          FOOTER + NAVIGASI & DISCLAIMER MEDIS
           ========================================================= */}
-      <footer className="mp-surface-strong py-12 sm:py-16">
-        <div className="mx-auto container px-4 sm:px-6 space-y-8">
-          <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-6">
-            <div className="max-w-md">
+      <footer className="mp-surface-raised pt-12 pb-10 sm:pt-14 sm:pb-12">
+        <div className="mx-auto container px-4 sm:px-6">
+          <div className="pb-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            {/* Kiri: Brand, Deskripsi & Input Daftar Cepat */}
+            <div className="lg:col-span-5 space-y-5">
               <Link
                 href="/"
-                className="mp-focus-ring-light inline-flex items-center gap-2.5 rounded-[var(--radius-xs)]"
+                className="mp-focus-ring inline-flex items-center gap-2.5 rounded-[var(--radius-xs)]"
               >
                 <span className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-accent-medical)] text-white">
                   <ShieldCheck className="h-5 w-5" aria-hidden="true" />
@@ -114,70 +139,75 @@ export default function LandingPage() {
                   MediPass
                 </span>
               </Link>
-              <p className="mt-3 text-sm leading-relaxed mp-text-tertiary">
-                Sistem informasi medis pribadi dengan akses darurat melalui QR
-                Code yang mengutamakan privasi dan kejelasan informasi.
+
+              <p className="max-w-sm text-sm leading-relaxed text-[var(--color-text-primary)]/75">
+                Sistem informasi medis pribadi—alergi, kondisi, obat rutin, dan
+                kontak darurat—dalam satu kartu QR yang siap dipindai tanpa
+                login.
               </p>
+
+              <LandingFooterQuickRegister />
             </div>
 
-            <nav
-              aria-label="Navigasi Footer"
-              className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold"
-            >
-              <a
-                href="#welcome-heading"
-                className="mp-focus-ring-light rounded-[var(--radius-xs)] hover:underline"
+            {/* Kanan: 2 Kolom Menu MediPass & Navigasi */}
+            <div className="lg:col-span-7 lg:flex lg:justify-end">
+              <nav
+                aria-label="Navigasi Footer"
+                className="grid grid-cols-2 gap-10 sm:gap-16"
               >
-                Beranda
-              </a>
-              <a
-                href="#alur-kerja"
-                className="mp-focus-ring-light rounded-[var(--radius-xs)] hover:underline"
-              >
-                Alur Kerja
-              </a>
+                {FOOTER_LINK_GROUPS.map((group) => (
+                  <div key={group.title} className="space-y-3">
+                    <h3 className="text-sm font-bold text-[var(--color-text-primary)]">
+                      {group.title}
+                    </h3>
+                    <ul className="space-y-2.5 text-sm text-[var(--color-text-primary)]/70">
+                      {group.items.map((item) => (
+                        <li key={item.href + item.label}>
+                          {item.href.startsWith("#") ? (
+                            <a
+                              href={item.href}
+                              className="mp-focus-ring rounded-[var(--radius-xs)] hover:text-[var(--color-text-primary)] transition-colors duration-[var(--motion-duration-instant)]"
+                            >
+                              {item.label}
+                            </a>
+                          ) : (
+                            <Link
+                              href={item.href}
+                              className="mp-focus-ring rounded-[var(--radius-xs)] hover:text-[var(--color-text-primary)] transition-colors duration-[var(--motion-duration-instant)]"
+                            >
+                              {item.label}
+                            </Link>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </nav>
+            </div>
+          </div>
+
+          {/* Bar Bawah: Hak Cipta, Disclaimer Medis & Tautan Privasi */}
+          <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[var(--color-text-primary)]/65">
+            <p>
+              © 2026 MediPass. Bukan alat diagnosis medis atau rekam medis resmi
+              rumah sakit.
+            </p>
+            <div className="flex items-center gap-3 shrink-0">
               <a
                 href="#faq"
-                className="mp-focus-ring-light rounded-[var(--radius-xs)] hover:underline"
+                className="mp-focus-ring rounded-[var(--radius-xs)] hover:text-[var(--color-text-primary)] transition-colors duration-[var(--motion-duration-instant)]"
               >
-                FAQ
+                Kontrol Privasi
               </a>
-              <Link
-                href="/login"
-                className="mp-focus-ring-light rounded-[var(--radius-xs)] hover:underline"
+              <span aria-hidden="true">|</span>
+              <a
+                href="#faq"
+                className="mp-focus-ring rounded-[var(--radius-xs)] hover:text-[var(--color-text-primary)] transition-colors duration-[var(--motion-duration-instant)]"
               >
-                Masuk
-              </Link>
-              <Link
-                href="/register"
-                className="mp-focus-ring-light rounded-[var(--radius-xs)] hover:underline"
-              >
-                Daftar Gratis
-              </Link>
-            </nav>
-          </div>
-
-          {/* Disclaimer Medis */}
-          <div className="rounded-[var(--radius-sm)] border border-white/20 bg-white/5 p-4 sm:p-5 flex items-start gap-3">
-            <AlertTriangle
-              className="h-5 w-5 shrink-0 mt-0.5 mp-text-tertiary"
-              aria-hidden="true"
-            />
-            <p className="text-xs sm:text-sm leading-relaxed mp-text-tertiary">
-              <strong className="text-white">Disclaimer Medis:</strong> MediPass
-              adalah sistem informasi medis pribadi untuk keperluan rujukan
-              cepat saat kondisi darurat. Aplikasi ini{" "}
-              <strong className="text-white">
-                bukan alat diagnosis medis, bukan pengganti konsultasi dokter,
-                dan bukan rekam medis resmi rumah sakit atau klinik
-              </strong>
-              .
-            </p>
-          </div>
-
-          <div className="border-t border-white/15 pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs mp-text-tertiary">
-            <p>© 2026 MediPass — Informasi Medis Pribadi &amp; QR Darurat.</p>
-            <p>Privasi terjaga: kontrol penuh tampilan publik oleh pemilik akun.</p>
+                Disclaimer Medis
+              </a>
+            </div>
           </div>
         </div>
       </footer>

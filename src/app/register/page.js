@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { ShieldCheck, User, Mail, Lock, AlertCircle, Loader2, ArrowLeft } from "lucide-react";
 
-export default function RegisterPage() {
+function RegisterFormContent({ initialEmail }) {
   const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
@@ -71,29 +72,6 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col justify-center bg-slate-50 px-4 py-10">
-      <div className="mx-auto w-full max-w-md">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-slate-900 mb-6"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Kembali ke Beranda
-        </Link>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
-          <div className="flex items-center gap-2.5 mb-6">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-teal-600 text-white shadow-sm">
-              <ShieldCheck className="h-5 w-5" />
-            </span>
-            <div>
-              <h1 className="text-xl font-bold text-slate-900">Daftar Akun MediPass</h1>
-              <p className="text-xs text-slate-500">
-                Kelola informasi medis pribadi &amp; QR darurat Anda
-              </p>
-            </div>
-          </div>
-
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
               <div
@@ -215,6 +193,49 @@ export default function RegisterPage() {
               )}
             </button>
           </form>
+  );
+}
+
+function RegisterForm() {
+  const searchParams = useSearchParams();
+  const emailParam = searchParams.get("email") || "";
+  return <RegisterFormContent key={emailParam} initialEmail={emailParam} />;
+}
+
+export default function RegisterPage() {
+  return (
+    <div className="min-h-screen flex flex-col justify-center bg-slate-50 px-4 py-10">
+      <div className="mx-auto w-full max-w-md">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-slate-900 mb-6"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Kembali ke Beranda
+        </Link>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
+          <div className="flex items-center gap-2.5 mb-6">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-teal-600 text-white shadow-sm">
+              <ShieldCheck className="h-5 w-5" />
+            </span>
+            <div>
+              <h1 className="text-xl font-bold text-slate-900">Daftar Akun MediPass</h1>
+              <p className="text-xs text-slate-500">
+                Kelola informasi medis pribadi &amp; QR darurat Anda
+              </p>
+            </div>
+          </div>
+
+          <Suspense
+            fallback={
+              <div className="py-8 text-center text-sm text-slate-500">
+                Memuat formulir pendaftaran...
+              </div>
+            }
+          >
+            <RegisterForm />
+          </Suspense>
 
           <p className="mt-6 text-center text-sm text-slate-600">
             Sudah punya akun?{" "}
