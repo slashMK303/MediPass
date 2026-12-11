@@ -88,7 +88,7 @@ export async function GET(request) {
     const session = await requireUser();
     const origin = resolveRequestOrigin(request);
 
-    const [activeQr, fieldSettings, profile, logs] = await Promise.all([
+    const [activeQr, fieldSettings, profile, primaryContact, logs] = await Promise.all([
       prisma.qrAccess.findFirst({
         where: {
           userId: session.userId,
@@ -118,6 +118,13 @@ export async function GET(request) {
           bloodType: true,
         },
       }),
+      prisma.emergencyContact.findFirst({
+        where: { userId: session.userId },
+        orderBy: { createdAt: 'asc' },
+        select: {
+          phone: true,
+        },
+      }),
       prisma.qrAccessLog.findMany({
         where: {
           qrAccess: {
@@ -145,6 +152,7 @@ export async function GET(request) {
         profileSummary: {
           fullName: profile?.fullName ?? null,
           bloodType: profile?.bloodType ?? null,
+          primaryContactPhone: primaryContact?.phone ?? null,
         },
         logs,
       },

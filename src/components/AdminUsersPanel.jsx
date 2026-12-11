@@ -121,7 +121,7 @@ export default function AdminUsersPanel({ adminEmail, currentAdminId }) {
     <div className="min-h-screen bg-slate-50">
       {/* Header */}
       <header className="border-b border-slate-200 bg-white sticky top-0 z-20">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div className="w-full px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white">
               <ShieldCheck className="h-5 w-5" />
@@ -148,7 +148,7 @@ export default function AdminUsersPanel({ adminEmail, currentAdminId }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 sm:px-6 py-8 space-y-6">
+      <main className="w-full px-4 sm:px-6 lg:px-10 py-8 space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2.5">
             <Users className="h-6 w-6 text-teal-700" />

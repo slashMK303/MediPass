@@ -8,13 +8,34 @@ import {
   Loader2,
   AlertCircle,
   CheckCircle2,
-  Eye,
-  EyeOff,
   Sparkles,
   History,
   XCircle,
 } from "lucide-react";
 import QrCardPreview from "@/components/QrCardPreview";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 
 function formatLogDateTime(iso) {
   if (!iso) return "-";
@@ -87,6 +108,11 @@ export default function DashboardQrPage() {
   const enabledCount = useMemo(
     () => Object.values(settings).filter(Boolean).length,
     [settings]
+  );
+
+  const savedEnabledCount = useMemo(
+    () => Object.values(savedSettings).filter(Boolean).length,
+    [savedSettings]
   );
 
   const hasUnsavedChanges = useMemo(() => {
@@ -203,251 +229,297 @@ export default function DashboardQrPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="no-print flex items-center gap-3">
-        <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
-          <QrCode className="h-5 w-5" />
-        </span>
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">QR Darurat Saya</h1>
-          <p className="text-sm text-slate-600">
-            Atur informasi apa saja yang boleh tampil saat QR dipindai, lalu unduh atau cetak kartu darurat Anda.
-          </p>
-        </div>
-      </div>
+      {/* Header Simpel Selaras Landing Page */}
+      <header className="no-print space-y-1">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+          QR Darurat Saya
+        </h1>
+        <p className="text-sm text-muted-foreground max-w-2xl">
+          Atur informasi medis yang tampil saat QR dipindai, lalu unduh atau
+          cetak kartu darurat Anda.
+        </p>
+      </header>
 
-      {/* Alerts */}
+      {/* Alerts shadcn tanpa border */}
       {error && (
-        <div
-          role="alert"
-          className="no-print flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
-        >
-          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-          <span>{error}</span>
-        </div>
+        <Alert variant="destructive" className="no-print border-0 bg-destructive/10">
+          <AlertCircle />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       )}
 
       {success && (
-        <div
-          role="status"
-          className="no-print flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
-        >
-          <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
-          <span>{success}</span>
-        </div>
+        <Alert role="status" className="no-print border-0 bg-primary/10 text-primary">
+          <CheckCircle2 className="text-primary" />
+          <AlertDescription className="text-primary font-medium">
+            {success}
+          </AlertDescription>
+        </Alert>
       )}
 
       {loading ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-12 flex items-center justify-center gap-2 text-sm text-slate-500">
-          <Loader2 className="h-4 w-4 animate-spin" />
-          Memuat pengaturan dan status QR...
+        <div className="grid gap-6 lg:grid-cols-12 items-start">
+          <Card className="lg:col-span-4 border-0 shadow-none">
+            <CardHeader>
+              <Skeleton className="h-5 w-36" />
+              <Skeleton className="h-4 w-48" />
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <Skeleton className="mx-auto w-full max-w-[300px] aspect-[2/3] rounded-md" />
+              <div className="grid grid-cols-2 gap-2">
+                <Skeleton className="h-9 w-full" />
+                <Skeleton className="h-9 w-full" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="lg:col-span-8 border-0 shadow-none">
+            <CardHeader>
+              <Skeleton className="h-5 w-52" />
+              <Skeleton className="h-4 w-72" />
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <Skeleton className="h-14 w-full rounded-lg" />
+              <Skeleton className="h-14 w-full rounded-lg" />
+              <Skeleton className="h-14 w-full rounded-lg" />
+              <Skeleton className="h-14 w-full rounded-lg" />
+            </CardContent>
+          </Card>
         </div>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-12">
-          {/* Kolom Kiri: Kartu QR & Aksi Unduh/Cetak */}
-          <section className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs flex flex-col">
-            <div className="no-print flex items-center justify-between gap-2 mb-4">
-              <h2 className="text-base font-semibold text-slate-900">
+        <div className="grid gap-6 lg:grid-cols-12 items-stretch">
+          {/* Kolom Kiri: Kartu QR & Aksi Unduh/Cetak (Tanpa Border Card) */}
+          <Card className="lg:col-span-4 border-0 shadow-none gap-4">
+            <CardHeader className="no-print pb-0">
+              <CardTitle className="text-lg font-bold tracking-tight">
                 Kartu QR Darurat
-              </h2>
+              </CardTitle>
+              <CardDescription className="text-sm">
+                Siap unduh PNG & cetak ukuran saku
+              </CardDescription>
               {!qr && (
-                <span className="inline-flex items-center rounded-full bg-slate-100 border border-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
-                  Belum Dibuat
-                </span>
+                <CardAction>
+                  <Badge variant="secondary" className="text-muted-foreground">
+                    Belum Dibuat
+                  </Badge>
+                </CardAction>
               )}
-            </div>
+            </CardHeader>
 
-            {qr ? (
-              <QrCardPreview
-                qr={qr}
-                profileSummary={profileSummary}
-                enabledCount={enabledCount}
-                onCopyError={(msg) => setError(msg)}
-                onRotate={() => handleQrSecurityAction("rotate")}
-                onRevoke={() => handleQrSecurityAction("revoke")}
-                busyAction={busyQrAction}
-              />
-            ) : (
-              <div className="flex-1 flex flex-col items-center justify-center text-center py-8">
-                <div className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 mb-4">
-                  <QrCode className="h-8 w-8" />
-                </div>
-                <h3 className="text-base font-semibold text-slate-900">
-                  Belum Ada QR Darurat Aktif
-                </h3>
-                <p className="mt-1.5 text-sm text-slate-600 max-w-xs leading-relaxed">
-                  Buat QR Code acak unik Anda untuk dibagikan atau dicetak sebagai kartu darurat.
-                </p>
-                <button
-                  type="button"
-                  onClick={handleGenerateQr}
-                  disabled={generatingQr}
-                  className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-700 disabled:opacity-60 transition-colors"
-                >
-                  {generatingQr ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Membuat QR...
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="h-4 w-4" />
-                      Buat QR Darurat
-                    </>
-                  )}
-                </button>
-              </div>
-            )}
-          </section>
-
-          {/* Kolom Kanan: Pengaturan Privasi Field */}
-          <section className="no-print lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="h-5 w-5 text-teal-700" />
-                <h2 className="text-base font-semibold text-slate-900">
-                  Pengaturan Privasi Tampilan QR
-                </h2>
-              </div>
-              <span className="text-xs font-semibold text-teal-700 bg-teal-50 border border-teal-200 rounded-full px-2.5 py-0.5">
-                {enabledCount} / {fields.length} aktif
-              </span>
-            </div>
-            <p className="text-sm text-slate-600 mb-5">
-              Hanya informasi yang Anda aktifkan di bawah ini yang dikirim oleh server ke halaman publik QR. Kolom non-aktif disembunyikan sepenuhnya.
-            </p>
-
-            <form onSubmit={handleSaveSettings} className="space-y-3">
-              {fields.map((field) => {
-                const isEnabled = Boolean(settings[field.key]);
-                return (
-                  <label
-                    key={field.key}
-                    className={`flex items-start justify-between gap-4 rounded-xl border p-4 cursor-pointer transition-colors ${
-                      isEnabled
-                        ? "border-teal-300 bg-teal-50/40"
-                        : "border-slate-200 bg-white hover:bg-slate-50"
-                    }`}
-                  >
-                    <div className="flex items-start gap-3">
-                      <input
-                        type="checkbox"
-                        checked={isEnabled}
-                        onChange={() => handleToggleField(field.key)}
-                        className="mt-1 h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-600"
-                      />
-                      <div>
-                        <span className="block text-sm font-semibold text-slate-900">
-                          {field.label}
-                        </span>
-                        <span className="block text-xs text-slate-600 mt-0.5">
-                          {field.description}
-                        </span>
-                      </div>
-                    </div>
-
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium shrink-0 ${
-                        isEnabled
-                          ? "bg-teal-100 text-teal-800"
-                          : "bg-slate-100 text-slate-500"
-                      }`}
+            <CardContent className="flex-1 flex flex-col">
+              {qr ? (
+                <QrCardPreview
+                  qr={qr}
+                  profileSummary={profileSummary}
+                  enabledCount={savedEnabledCount}
+                  showFullName={Boolean(savedSettings.fullName)}
+                  showEmergencyContact={Boolean(savedSettings.emergencyContacts)}
+                  onCopyError={(msg) => setError(msg)}
+                  onRotate={() => handleQrSecurityAction("rotate")}
+                  onRevoke={() => handleQrSecurityAction("revoke")}
+                  busyAction={busyQrAction}
+                />
+              ) : (
+                <Empty className="border-0 bg-muted/40 py-10">
+                  <EmptyHeader>
+                    <EmptyMedia variant="icon">
+                      <QrCode />
+                    </EmptyMedia>
+                    <EmptyTitle>Belum Ada QR Darurat Aktif</EmptyTitle>
+                    <EmptyDescription>
+                      Buat QR Code unik Anda untuk dibagikan atau dicetak sebagai
+                      kartu darurat.
+                    </EmptyDescription>
+                  </EmptyHeader>
+                  <EmptyContent>
+                    <Button
+                      type="button"
+                      onClick={handleGenerateQr}
+                      disabled={generatingQr}
+                      className="font-semibold"
                     >
-                      {isEnabled ? (
+                      {generatingQr ? (
                         <>
-                          <Eye className="h-3 w-3" />
-                          Tampil
+                          <Loader2 className="animate-spin" />
+                          Membuat QR...
                         </>
                       ) : (
                         <>
-                          <EyeOff className="h-3 w-3" />
-                          Tersembunyi
+                          <Sparkles />
+                          Buat QR Darurat
                         </>
                       )}
-                    </span>
-                  </label>
-                );
-              })}
+                    </Button>
+                  </EmptyContent>
+                </Empty>
+              )}
+            </CardContent>
+          </Card>
 
-              <div className="pt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <span className="text-xs text-slate-500">
+          {/* Kolom Kanan: Pengaturan Privasi Field (Tanpa Border Card & Tanpa Border Baris) */}
+          <Card className="no-print lg:col-span-8 border-0 shadow-none gap-4 flex flex-col">
+            <CardHeader className="pb-0">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="h-5 w-5 text-primary shrink-0" />
+                <CardTitle className="text-lg font-bold tracking-tight">
+                  Pengaturan Privasi Tampilan QR
+                </CardTitle>
+              </div>
+              <CardDescription className="text-sm">
+                Hanya kolom yang diaktifkan di bawah ini yang dikirim ke halaman
+                publik QR.
+              </CardDescription>
+              <CardAction>
+                <Badge
+                  variant="secondary"
+                  className="bg-primary/10 text-primary border-transparent font-mono tabular-nums font-bold px-3 py-1"
+                >
+                  {enabledCount} / {fields.length} aktif
+                </Badge>
+              </CardAction>
+            </CardHeader>
+
+            <form
+              onSubmit={handleSaveSettings}
+              className="flex-1 flex flex-col justify-between"
+            >
+              <CardContent className="space-y-2 pb-4">
+                {fields.map((field) => {
+                  const isEnabled = Boolean(settings[field.key]);
+                  const switchId = `privacy-switch-${field.key}`;
+                  return (
+                    <div
+                      key={field.key}
+                      className={`flex items-center justify-between gap-4 rounded-xl px-4 py-3.5 transition-colors ${
+                        isEnabled
+                          ? "bg-primary/[0.06]"
+                          : "bg-muted/40 hover:bg-muted/70"
+                      }`}
+                    >
+                      <div className="min-w-0 space-y-0.5">
+                        <Label
+                          htmlFor={switchId}
+                          className="text-sm sm:text-[15px] font-semibold text-foreground cursor-pointer"
+                        >
+                          {field.label}
+                        </Label>
+                        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                          {field.description}
+                        </p>
+                      </div>
+
+                      <Switch
+                        id={switchId}
+                        checked={isEnabled}
+                        onCheckedChange={() => handleToggleField(field.key)}
+                        aria-label={field.label}
+                        className="shrink-0"
+                      />
+                    </div>
+                  );
+                })}
+              </CardContent>
+
+              <CardFooter className="pt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <span className="text-sm text-muted-foreground">
                   {hasUnsavedChanges
                     ? "Ada perubahan yang belum disimpan."
                     : "Semua pengaturan privasi sudah tersimpan."}
                 </span>
-                <button
+                <Button
                   type="submit"
                   disabled={savingSettings}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-700 disabled:opacity-60 transition-colors"
+                  className="w-full sm:w-auto font-semibold"
                 >
                   {savingSettings ? (
                     <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <Loader2 className="animate-spin" />
                       Menyimpan...
                     </>
                   ) : (
                     <>
-                      <Save className="h-4 w-4" />
+                      <Save />
                       Simpan Privasi
                     </>
                   )}
-                </button>
-              </div>
+                </Button>
+              </CardFooter>
             </form>
-          </section>
+          </Card>
 
-          {/* Riwayat Akses QR Minimal (FR-12) */}
-          <section className="no-print lg:col-span-12 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+          {/* Riwayat Akses QR Minimal (Tanpa Border Card) */}
+          <Card className="no-print lg:col-span-12 border-0 shadow-none gap-4">
+            <CardHeader className="pb-0">
               <div className="flex items-center gap-2">
-                <History className="h-5 w-5 text-teal-700" />
-                <h2 className="text-base font-semibold text-slate-900">
+                <History className="h-5 w-5 text-primary shrink-0" />
+                <CardTitle className="text-lg font-bold tracking-tight">
                   Riwayat Akses QR Minimal
-                </h2>
+                </CardTitle>
               </div>
-              <span className="text-xs text-slate-500">
-                20 aktivitas pemindaian terbaru
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 mb-4">
-              Demi privasi, log hanya mencatat waktu dan status validitas akses tanpa menyimpan alamat IP atau identitas pemindai.
-            </p>
+              <CardDescription className="text-sm">
+                Log hanya mencatat waktu dan status validitas akses tanpa alamat
+                IP atau identitas pemindai.
+              </CardDescription>
+              <CardAction>
+                <span className="text-xs font-mono tabular-nums text-muted-foreground">
+                  20 terbaru
+                </span>
+              </CardAction>
+            </CardHeader>
 
-            {logs.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center text-sm text-slate-500">
-                Belum ada riwayat pemindaian QR Code.
-              </div>
-            ) : (
-              <ul className="divide-y divide-slate-100">
-                {logs.map((log) => {
-                  const isValid = log.event === "VALID_ACCESS";
-                  return (
-                    <li
-                      key={log.id}
-                      className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        {isValid ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                            <CheckCircle2 className="h-3.5 w-3.5" />
-                            Akses Valid
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 border border-rose-200 px-2.5 py-0.5 text-xs font-semibold text-rose-700">
-                            <XCircle className="h-3.5 w-3.5" />
-                            Ditolak (Dicabut / Non-aktif)
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-xs font-medium text-slate-600">
-                        {formatLogDateTime(log.accessedAt)}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
+            <CardContent>
+              {logs.length === 0 ? (
+                <Empty className="border-0 bg-muted/40 py-8">
+                  <EmptyHeader>
+                    <EmptyMedia variant="icon">
+                      <History />
+                    </EmptyMedia>
+                    <EmptyTitle className="text-sm font-semibold">
+                      Belum ada riwayat pemindaian QR Code.
+                    </EmptyTitle>
+                    <EmptyDescription className="text-xs">
+                      Aktivitas pemindaian QR Code Anda akan muncul di sini.
+                    </EmptyDescription>
+                  </EmptyHeader>
+                </Empty>
+              ) : (
+                <ul className="space-y-1">
+                  {logs.map((log) => {
+                    const isValid = log.event === "VALID_ACCESS";
+                    return (
+                      <li
+                        key={log.id}
+                        className="rounded-lg px-3 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 hover:bg-muted/50 transition-colors"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          {isValid ? (
+                            <Badge
+                              variant="secondary"
+                              className="bg-primary/10 text-primary border-transparent font-semibold"
+                            >
+                              <CheckCircle2 />
+                              Akses Valid
+                            </Badge>
+                          ) : (
+                            <Badge
+                              variant="secondary"
+                              className="bg-destructive/10 text-destructive border-transparent font-semibold"
+                            >
+                              <XCircle />
+                              Ditolak (Dicabut / Non-aktif)
+                            </Badge>
+                          )}
+                        </div>
+                        <span className="text-xs font-mono tabular-nums text-muted-foreground">
+                          {formatLogDateTime(log.accessedAt)}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
         </div>
       )}
     </div>

@@ -15,10 +15,10 @@ async function DashboardShell({ children }) {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[var(--color-surface-raised)]">
       <DashboardNav userEmail={session.email} />
       <div className="lg:pl-64 flex flex-col min-h-screen">
-        <main className="flex-1 mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <main className="flex-1 w-full px-4 sm:px-6 lg:px-10 py-6 sm:py-8">
           {children}
         </main>
       </div>
