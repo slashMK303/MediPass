@@ -183,15 +183,15 @@ export default function QrCardPreview({
             </div>
 
             {/* Info status & aksi non-cetak */}
-            <div className="no-print mt-5 space-y-3">
-                <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                    <Badge
+            <div className="no-print mt-2 space-y-3">
+                <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
+                    {/* <Badge
                         variant="secondary"
                         className="bg-primary/10 text-primary border-transparent font-semibold"
                     >
                         <CheckCircle2 className="h-3 w-3" />
                         QR Aktif
-                    </Badge>
+                    </Badge> */}
                     <span className="font-mono tabular-nums">
                         {formatDateTime(qr.createdAt)}
                     </span>
@@ -284,11 +284,6 @@ export default function QrCardPreview({
                         Nonaktifkan QR
                     </Button>
                 </div>
-
-                <p className="text-[11px] text-muted-foreground text-center leading-relaxed pt-0.5">
-                    <QrCode className="inline h-3 w-3 mr-1 -mt-0.5" />
-                    Token acak 192-bit tanpa data medis di dalam URL.
-                </p>
             </div>
 
             {/* Dialog Konfirmasi shadcn AlertDialog */}
