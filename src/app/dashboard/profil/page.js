@@ -206,9 +206,6 @@ export default function ProfilPage() {
       {/* Header Editorial Selaras Landing Page */}
       <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div className="space-y-1">
-          <p className="text-xs font-bold uppercase tracking-widest text-primary">
-            Identitas Pasien
-          </p>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
             Profil Pribadi
           </h1>

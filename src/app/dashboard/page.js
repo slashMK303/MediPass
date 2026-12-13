@@ -107,14 +107,11 @@ async function DashboardSummaryContent() {
       {/* Header Simpel Selaras Landing Page */}
       <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div className="space-y-1">
-          <p className="text-xs font-bold uppercase tracking-widest text-primary">
-            Ringkasan MediPass
-          </p>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
             Halo, {displayName}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Pastikan data medis dan kontak darurat Anda selalu mutakhir.
+            Berikut ringkasan data medis Anda
           </p>
         </div>
 

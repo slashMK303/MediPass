@@ -5,9 +5,6 @@ export default function MedisDanKontakPage() {
   return (
     <div className="space-y-6">
       <header className="space-y-1">
-        <p className="text-xs font-bold uppercase tracking-widest text-primary">
-          Catatan Kesehatan &amp; ICE
-        </p>
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
           Data Medis &amp; Kontak Darurat
         </h1>
