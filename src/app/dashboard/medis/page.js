@@ -15,10 +15,10 @@ export default function MedisDanKontakPage() {
       </header>
 
       <div className="grid gap-6 lg:grid-cols-12 items-stretch">
-        <div className="lg:col-span-7">
+        <div className="min-w-0 lg:col-span-7">
           <MedicalRecordsPanel />
         </div>
-        <div id="kontak-darurat" className="lg:col-span-5">
+        <div id="kontak-darurat" className="min-w-0 lg:col-span-5">
           <EmergencyContactsPanel />
         </div>
       </div>

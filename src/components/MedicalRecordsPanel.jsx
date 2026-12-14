@@ -22,7 +22,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Card,
-  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
@@ -287,28 +286,28 @@ export default function MedicalRecordsPanel() {
   const CurrentIcon = currentTabConfig.icon;
 
   return (
-    <Card className="border-0 shadow-none h-full gap-4">
-      <CardHeader className="pb-0">
-        <CardTitle className="text-lg font-bold tracking-tight">
-          Informasi Medis
-        </CardTitle>
-        <CardDescription className="text-sm">
-          Alergi, riwayat kondisi medis, dan obat rutin Anda.
-        </CardDescription>
-        <CardAction>
-          <Button
-            type="button"
-            size="sm"
-            onClick={openAddDialog}
-            className="font-semibold"
-          >
-            <Plus />
-            Tambah {currentTabConfig.label}
-          </Button>
-        </CardAction>
+    <Card className="border-0 shadow-none h-full gap-4 min-w-0">
+      <CardHeader className="pb-0 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-1 min-w-0">
+          <CardTitle className="text-lg font-bold tracking-tight">
+            Informasi Medis
+          </CardTitle>
+          <CardDescription className="text-sm">
+            Alergi, riwayat kondisi medis, dan obat rutin Anda.
+          </CardDescription>
+        </div>
+        <Button
+          type="button"
+          size="sm"
+          onClick={openAddDialog}
+          className="font-semibold w-full sm:w-auto shrink-0"
+        >
+          <Plus />
+          Tambah {currentTabConfig.label}
+        </Button>
       </CardHeader>
 
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-4 min-w-0">
         <Tabs
           value={activeTab}
           onValueChange={(value) => {
@@ -318,7 +317,7 @@ export default function MedicalRecordsPanel() {
             setSuccess("");
           }}
         >
-          <TabsList className="bg-muted/60 p-1 h-auto w-full sm:w-fit flex-wrap justify-start gap-1 rounded-xl">
+          <TabsList className="bg-muted/60 p-1 group-data-[orientation=horizontal]/tabs:h-auto w-full sm:w-fit flex-wrap justify-start gap-1 rounded-xl">
             {TABS.map((tab) => {
               const Icon = tab.icon;
               const count = records.filter((r) => r.category === tab.key).length;
@@ -326,7 +325,7 @@ export default function MedicalRecordsPanel() {
                 <TabsTrigger
                   key={tab.key}
                   value={tab.key}
-                  className="rounded-lg px-3.5 py-2 text-xs sm:text-sm font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
+                  className="flex-none h-auto rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-none"
                 >
                   <Icon />
                   <span>{tab.label}</span>
@@ -398,17 +397,17 @@ export default function MedicalRecordsPanel() {
               return (
                 <div
                   key={record.id}
-                  className="rounded-xl bg-muted/40 p-4 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3"
+                  className="rounded-xl bg-muted/40 p-4 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 min-w-0 overflow-hidden"
                 >
                   <div className="space-y-1.5 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-sm sm:text-base font-bold text-foreground">
+                    <div className="flex flex-wrap items-center gap-2 min-w-0">
+                      <h3 className="text-sm sm:text-base font-bold text-foreground break-words">
                         {record.title}
                       </h3>
                       {record.status && (
                         <Badge
                           variant="secondary"
-                          className="bg-primary/10 text-primary border-transparent font-medium"
+                          className="max-w-full whitespace-normal break-words text-left rounded-lg py-1 bg-primary/10 text-primary border-transparent font-medium"
                         >
                           {record.status}
                         </Badge>
@@ -420,7 +419,7 @@ export default function MedicalRecordsPanel() {
                       )}
                     </div>
                     {record.description && (
-                      <p className="text-xs sm:text-sm text-muted-foreground whitespace-pre-line leading-relaxed">
+                      <p className="text-xs sm:text-sm text-muted-foreground whitespace-pre-line break-words leading-relaxed">
                         {record.description}
                       </p>
                     )}

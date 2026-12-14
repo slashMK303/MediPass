@@ -19,7 +19,6 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Card,
-  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
@@ -215,28 +214,28 @@ export default function EmergencyContactsPanel() {
   }
 
   return (
-    <Card className="border-0 shadow-none h-full gap-4">
-      <CardHeader className="pb-0">
-        <CardTitle className="text-lg font-bold tracking-tight">
-          Kontak Darurat
-        </CardTitle>
-        <CardDescription className="text-sm">
-          Keluarga atau kerabat yang bisa dihubungi.
-        </CardDescription>
-        <CardAction>
-          <Button
-            type="button"
-            size="sm"
-            onClick={openAddDialog}
-            className="font-semibold"
-          >
-            <Plus />
-            Tambah Kontak
-          </Button>
-        </CardAction>
+    <Card className="border-0 shadow-none h-full gap-4 min-w-0">
+      <CardHeader className="pb-0 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-1 min-w-0">
+          <CardTitle className="text-lg font-bold tracking-tight">
+            Kontak Darurat
+          </CardTitle>
+          <CardDescription className="text-sm">
+            Keluarga atau kerabat yang bisa dihubungi.
+          </CardDescription>
+        </div>
+        <Button
+          type="button"
+          size="sm"
+          onClick={openAddDialog}
+          className="font-semibold w-full sm:w-auto shrink-0"
+        >
+          <Plus />
+          Tambah Kontak
+        </Button>
       </CardHeader>
 
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-4 min-w-0">
         {error && !dialogOpen && (
           <Alert variant="destructive" className="border-0 bg-destructive/10">
             <AlertCircle />
@@ -290,24 +289,24 @@ export default function EmergencyContactsPanel() {
             {contacts.map((contact) => (
               <div
                 key={contact.id}
-                className="rounded-xl bg-muted/40 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+                className="rounded-xl bg-muted/40 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 min-w-0 overflow-hidden"
               >
                 <div className="space-y-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-sm sm:text-base font-bold text-foreground">
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
+                    <h3 className="text-sm sm:text-base font-bold text-foreground break-words">
                       {contact.name}
                     </h3>
                     {contact.relationship && (
                       <Badge
                         variant="secondary"
-                        className="bg-card text-muted-foreground border-transparent font-medium"
+                        className="max-w-full whitespace-normal break-words text-left rounded-lg py-1 bg-card text-muted-foreground border-transparent font-medium"
                       >
                         {contact.relationship}
                       </Badge>
                     )}
                   </div>
-                  <p className="inline-flex items-center gap-1.5 text-sm font-semibold font-mono tabular-nums text-primary">
-                    <Phone className="h-3.5 w-3.5" />
+                  <p className="inline-flex flex-wrap items-center gap-1.5 text-sm font-semibold font-mono tabular-nums text-primary break-all">
+                    <Phone className="h-3.5 w-3.5 shrink-0" />
                     {contact.phone}
                   </p>
                 </div>

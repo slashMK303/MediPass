@@ -29,6 +29,9 @@ const FOOTER_LINK_GROUPS = [
 ];
 
 export default function LandingPage() {
+  const navLinkClass =
+    "mp-focus-ring-light shrink-0 whitespace-nowrap rounded-[var(--radius-xs)] px-2 sm:px-3 py-2 text-[11px] sm:text-xs font-bold uppercase tracking-normal sm:tracking-wider hover:bg-white/15 transition-colors duration-[var(--motion-duration-instant)]";
+
   return (
     <div className="mp-landing min-h-screen flex flex-col">
       {/* =========================================================
@@ -54,32 +57,23 @@ export default function LandingPage() {
 
             {/* Kanan Atas: Hanya Navbar */}
             <header className="order-1 md:order-2 md:shrink-0">
-              <div className="mp-surface-strong rounded-[var(--radius-sm)] p-2 sm:p-2.5">
+              <div className="mp-surface-strong rounded-[var(--radius-sm)] p-1.5 sm:p-2.5">
                 <nav
                   aria-label="Navigasi Utama"
-                  className="flex flex-wrap items-center gap-1.5 sm:gap-2"
+                  className="flex flex-nowrap items-center justify-between gap-1 sm:gap-2 overflow-x-auto"
                 >
-                  <a
-                    href="#alur-kerja"
-                    className="mp-focus-ring-light rounded-[var(--radius-xs)] px-3 py-2 text-xs font-bold uppercase tracking-wider hover:bg-white/15 transition-colors duration-[var(--motion-duration-instant)]"
-                  >
+                  <a href="#alur-kerja" className={navLinkClass}>
                     Alur Kerja
                   </a>
-                  <a
-                    href="#faq"
-                    className="mp-focus-ring-light rounded-[var(--radius-xs)] px-3 py-2 text-xs font-bold uppercase tracking-wider hover:bg-white/15 transition-colors duration-[var(--motion-duration-instant)]"
-                  >
+                  <a href="#faq" className={navLinkClass}>
                     FAQ
                   </a>
-                  <Link
-                    href="/login"
-                    className="mp-focus-ring-light rounded-[var(--radius-xs)] px-3 py-2 text-xs font-bold uppercase tracking-wider hover:bg-white/15 transition-colors duration-[var(--motion-duration-instant)]"
-                  >
+                  <Link href="/login" className={navLinkClass}>
                     Masuk
                   </Link>
                   <Link
                     href="/register"
-                    className="mp-btn-inverted mp-focus-ring-light ml-auto md:ml-1 px-3.5 py-2 text-xs font-bold uppercase tracking-wider"
+                    className="mp-btn-inverted mp-focus-ring-light shrink-0 whitespace-nowrap md:ml-1 px-2.5 sm:px-3.5 py-2 text-[11px] sm:text-xs font-bold uppercase tracking-normal sm:tracking-wider"
                   >
                     Daftar Gratis
                   </Link>
