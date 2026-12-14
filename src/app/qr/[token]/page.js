@@ -631,9 +631,6 @@ async function PublicEmergencyContent({ params }) {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-1 min-w-0">
-                    <span className="font-mono text-2xl sm:text-3xl font-bold tracking-tight tabular-nums text-white/90 block">
-                      ICE
-                    </span>
                     <h2
                       id="heading-emergency-contacts"
                       className="text-lg sm:text-xl font-bold tracking-tight text-white"
