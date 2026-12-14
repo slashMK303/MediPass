@@ -132,7 +132,7 @@ export async function GET(request) {
           },
         },
         orderBy: { accessedAt: 'desc' },
-        take: 20,
+        take: 5,
         select: {
           id: true,
           accessedAt: true,

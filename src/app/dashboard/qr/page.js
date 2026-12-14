@@ -457,12 +457,11 @@ export default function DashboardQrPage() {
                 </CardTitle>
               </div>
               <CardDescription className="text-sm">
-                Log hanya mencatat waktu dan status validitas akses tanpa alamat
-                IP atau identitas pemindai.
+                Log hanya mencatat waktu dan status.
               </CardDescription>
               <CardAction>
                 <span className="text-xs font-mono tabular-nums text-muted-foreground">
-                  20 terbaru
+                  5 terbaru
                 </span>
               </CardAction>
             </CardHeader>
