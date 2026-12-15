@@ -206,7 +206,7 @@ export default function DashboardQrPage() {
         setError(
           data.error ||
             (action === "rotate"
-              ? "Gagal merotasi QR Code."
+              ? "Gagal memperbarui QR Code."
               : "Gagal menonaktifkan QR Code.")
         );
         setBusyQrAction(null);
@@ -217,7 +217,7 @@ export default function DashboardQrPage() {
       setSuccess(
         data.message ||
           (action === "rotate"
-            ? "QR Code berhasil dirotasi."
+            ? "QR Code berhasil diperbarui."
             : "QR Code berhasil dinonaktifkan.")
       );
       setBusyQrAction(null);

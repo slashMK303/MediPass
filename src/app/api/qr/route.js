@@ -333,7 +333,7 @@ export async function POST(request) {
 
       return Response.json(
         {
-          message: 'QR Code berhasil dirotasi. Kode QR lama sudah dicabut dan tidak berlaku lagi.',
+          message: 'QR Code berhasil diperbarui. Kode QR lama sudah dicabut dan tidak berlaku lagi.',
           qr,
         },
         { status: 200, headers: { 'Cache-Control': 'no-store' } }
@@ -375,7 +375,7 @@ export async function POST(request) {
 
     if (createdOrConflict.conflict) {
       return Response.json(
-        { error: 'Anda sudah memiliki QR Code aktif. Gunakan fitur Rotasi QR untuk mengganti kode.' },
+        { error: 'Anda sudah memiliki QR Code aktif. Gunakan fitur Perbarui QR untuk mengganti kode.' },
         { status: 409, headers: { 'Cache-Control': 'no-store' } }
       );
     }

@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import DashboardGuideDialog from "@/components/DashboardGuideDialog";
 
 const USER_MENU_ITEMS = [
   { href: "/dashboard", label: "Ringkasan", icon: LayoutDashboard },
@@ -85,15 +86,18 @@ export default function DashboardNav({ userEmail, role = "USER" }) {
             </span>
           </Link>
 
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            aria-label={mobileOpen ? "Tutup menu" : "Buka menu"}
-          >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </Button>
+          <div className="flex items-center gap-1">
+            <DashboardGuideDialog variant="mobile" />
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              aria-label={mobileOpen ? "Tutup menu" : "Buka menu"}
+            >
+              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </Button>
+          </div>
         </div>
 
         {mobileOpen && (
@@ -192,6 +196,10 @@ export default function DashboardNav({ userEmail, role = "USER" }) {
               </Link>
             );
           })}
+
+          <div className="pt-3 mt-2 border-t border-border/50">
+            <DashboardGuideDialog variant="sidebar" />
+          </div>
         </nav>
 
         <div className="p-3">

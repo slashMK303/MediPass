@@ -10,6 +10,7 @@ import {
   User,
   AlertTriangle,
   ArrowRight,
+  Check,
   CheckCircle2,
   Clock,
 } from "lucide-react";
@@ -20,6 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";
+import DashboardGuideDialog from "@/components/DashboardGuideDialog";
 
 async function DashboardSummaryContent() {
   const session = await getCurrentUser();
@@ -70,6 +72,50 @@ async function DashboardSummaryContent() {
   }
 
   const displayName = profile?.fullName || session.email;
+  const hasCompleteProfile = Boolean(
+    profile?.fullName?.trim() && profile?.bloodType?.trim()
+  );
+  const totalMedicalRecords =
+    countsByCategory.ALLERGY +
+    countsByCategory.CONDITION +
+    countsByCategory.MEDICATION;
+  const hasMedicalAndContact = totalMedicalRecords > 0 && contactCount > 0;
+  const hasActiveQr = Boolean(activeQr);
+
+  const onboardingSteps = [
+    {
+      title: "Lengkapi Profil & Golongan Darah",
+      description: hasCompleteProfile
+        ? `Nama lengkap dan golongan darah ${profile.bloodType} sudah tersimpan.`
+        : "Isi nama lengkap dan golongan darah Anda di halaman Profil.",
+      done: hasCompleteProfile,
+      href: "/dashboard/profil",
+      cta: hasCompleteProfile ? "Lihat Profil" : "Isi Profil",
+    },
+    {
+      title: "Tambah Alergi & Kontak Darurat",
+      description: hasMedicalAndContact
+        ? `${totalMedicalRecords} catatan medis dan ${contactCount} kontak darurat siap ditampilkan.`
+        : "Tambahkan minimal satu catatan alergi/medis serta satu kontak keluarga aktif.",
+      done: hasMedicalAndContact,
+      href: "/dashboard/medis",
+      cta: hasMedicalAndContact ? "Kelola Data" : "Tambah Data",
+    },
+    {
+      title: "Buat & Cetak Kartu QR",
+      description: hasActiveQr
+        ? `QR darurat aktif dengan ${enabledFieldsCount} kolom publik siap dipindai.`
+        : "Aktifkan token QR, atur privasi data, lalu cetak kartu ukuran dompet Anda.",
+      done: hasActiveQr,
+      href: "/dashboard/qr",
+      cta: hasActiveQr ? "Pratinjau & Cetak" : "Buat QR Sekarang",
+    },
+  ];
+
+  const completedStepsCount = onboardingSteps.filter((step) => step.done).length;
+  const progressPercent = Math.round(
+    (completedStepsCount / onboardingSteps.length) * 100
+  );
 
   const summaryCards = [
     {
@@ -124,17 +170,17 @@ async function DashboardSummaryContent() {
               Gol. Darah: {profile.bloodType}
             </Badge>
           ) : (
-            <Button asChild variant="secondary" size="sm" className="font-semibold">
+            <Button asChild variant="secondary" size="sm" className="min-h-11 font-semibold">
               <Link href="/dashboard/profil">
                 <User />
                 Lengkapi Golongan Darah
               </Link>
             </Button>
           )}
+          <DashboardGuideDialog variant="header" />
         </div>
       </header>
 
-      {/* Stats Grid (Tanpa Border Card) */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {summaryCards.map((card) => {
           const Icon = card.icon;
@@ -165,7 +211,96 @@ async function DashboardSummaryContent() {
         })}
       </div>
 
-      {/* QR Status Card (Tanpa Border Card) */}
+      <Card className="border-0 shadow-none">
+        <CardContent className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="space-y-1">
+              <h2 className="text-base sm:text-lg font-bold tracking-tight text-foreground">
+                Checklist Langkah Awal Kartu Darurat
+              </h2>
+              <p className="text-xs sm:text-sm text-muted-foreground">
+                {completedStepsCount === onboardingSteps.length
+                  ? "Seluruh langkah utama sudah terpenuhi. Kartu QR darurat Anda siap dipindai."
+                  : "Selesaikan tiga langkah berikut agar data darurat Anda siap digunakan kapan saja."}
+              </p>
+            </div>
+
+            <Badge
+              variant="secondary"
+              className={`w-fit font-mono tabular-nums text-xs font-bold border-transparent px-3 py-1.5 ${
+                completedStepsCount === onboardingSteps.length
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-primary/10 text-primary"
+              }`}
+            >
+              {completedStepsCount === onboardingSteps.length
+                ? "3 / 3 Siap Darurat"
+                : `${completedStepsCount} / 3 Selesai`}
+            </Badge>
+          </div>
+
+          <div
+            role="progressbar"
+            aria-label="Progres persiapan kartu darurat"
+            aria-valuemin={0}
+            aria-valuemax={onboardingSteps.length}
+            aria-valuenow={completedStepsCount}
+            className="h-2 w-full overflow-hidden rounded-full bg-muted"
+          >
+            <div
+              className="h-full rounded-full bg-primary transition-all duration-300"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
+
+          <ol className="divide-y divide-border/60">
+            {onboardingSteps.map((step, idx) => (
+              <li
+                key={step.title}
+                className="py-3.5 first:pt-1 last:pb-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+              >
+                <div className="flex items-start gap-3 min-w-0">
+                  <span
+                    aria-hidden="true"
+                    className={`mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold ${
+                      step.done
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted text-foreground border border-border"
+                    }`}
+                  >
+                    {step.done ? (
+                      <Check className="h-4 w-4" strokeWidth={2.5} />
+                    ) : (
+                      idx + 1
+                    )}
+                  </span>
+                  <div className="space-y-0.5 min-w-0">
+                    <p className="text-sm font-bold text-foreground">
+                      {step.title}
+                    </p>
+                    <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                      {step.description}
+                    </p>
+                  </div>
+                </div>
+
+                <Button
+                  asChild
+                  variant={step.done ? "secondary" : "default"}
+                  size="sm"
+                  className="min-h-11 font-semibold shrink-0 w-full sm:w-auto"
+                >
+                  <Link href={step.href}>
+                    <span>{step.cta}</span>
+                    <ArrowRight />
+                  </Link>
+                </Button>
+              </li>
+            ))}
+          </ol>
+        </CardContent>
+      </Card>
+
       <Card className="border-0 shadow-none">
         <CardContent className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
           <div className="flex items-start gap-4">
@@ -211,7 +346,6 @@ async function DashboardSummaryContent() {
         </CardContent>
       </Card>
 
-      {/* Disclaimer Medis (Tanpa Border) */}
       <Alert className="border-0 bg-amber-50/90 text-amber-900">
         <AlertTriangle className="h-4 w-4 text-amber-700" />
         <AlertDescription className="text-xs sm:text-sm text-amber-800 leading-relaxed">
@@ -242,6 +376,7 @@ export default function DashboardPage() {
             <Skeleton className="h-32 rounded-xl" />
             <Skeleton className="h-32 rounded-xl" />
           </div>
+          <Skeleton className="h-56 rounded-xl" />
           <Skeleton className="h-28 rounded-xl" />
         </div>
       }

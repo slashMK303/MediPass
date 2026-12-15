@@ -263,7 +263,7 @@ export default function QrCardPreview({
                         className="font-semibold"
                     >
                         <RefreshCw />
-                        Rotasi QR
+                        Perbarui QR
                     </Button>
                     <Button
                         type="button"
@@ -293,7 +293,7 @@ export default function QrCardPreview({
                         <AlertDialogTitle>
                             {confirmAction === "revoke"
                                 ? "Nonaktifkan QR Code Aktif?"
-                                : "Rotasi QR Code Darurat?"}
+                                : "Perbarui QR Code Darurat?"}
                         </AlertDialogTitle>
                         <AlertDialogDescription>
                             {confirmAction === "revoke"
@@ -317,7 +317,7 @@ export default function QrCardPreview({
                             {isBusy && <Loader2 className="animate-spin" />}
                             {confirmAction === "revoke"
                                 ? "Ya, Nonaktifkan"
-                                : "Ya, Rotasi QR"}
+                                : "Ya, Perbarui QR"}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>

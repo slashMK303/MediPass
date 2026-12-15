@@ -26,7 +26,7 @@ const FAQ_ITEMS = [
         id: "rotasi-cabut-qr",
         question:
             "Bagaimana jika kartu QR saya hilang atau tautannya tersebar?",
-        answer: "Anda dapat langsung menekan tombol Rotasi QR atau Nonaktifkan QR di menu QR Saya. Token lama seketika dicabut dan tidak dapat diakses lagi, serta Anda bisa membuat kode QR baru kapan saja.",
+        answer: "Anda dapat langsung menekan tombol Perbarui QR atau Nonaktifkan QR di menu QR Saya. Token lama seketika dicabut dan tidak dapat diakses lagi, serta Anda bisa membuat kode QR baru kapan saja.",
     },
     {
         id: "cetak-kartu",
