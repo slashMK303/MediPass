@@ -12,11 +12,11 @@ import {
   LogOut,
   Menu,
   X,
-  ShieldCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import DashboardGuideDialog from "@/components/DashboardGuideDialog";
+import MediPassLogo from "@/components/MediPassLogo";
 
 const USER_MENU_ITEMS = [
   { href: "/dashboard", label: "Ringkasan", icon: LayoutDashboard },
@@ -78,9 +78,7 @@ export default function DashboardNav({ userEmail, role = "USER" }) {
             href={role === "ADMIN" ? "/admin" : "/dashboard"}
             className="flex items-center gap-2.5"
           >
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <ShieldCheck className="h-4 w-4" />
-            </span>
+            <MediPassLogo className="h-6 w-auto" />
             <span className="font-bold tracking-tight text-foreground">
               MediPass
             </span>
@@ -154,9 +152,7 @@ export default function DashboardNav({ userEmail, role = "USER" }) {
       {/* Sidebar Desktop */}
       <aside className="no-print hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-card">
         <div className="h-18 px-5 flex items-center gap-3">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-            <ShieldCheck className="h-5 w-5" />
-          </span>
+          <MediPassLogo className="h-8 w-auto" />
           <div>
             <span className="block text-base font-bold tracking-tight text-foreground leading-none">
               MediPass

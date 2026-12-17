@@ -50,10 +50,9 @@ export default function DashboardGuideDialog({ variant = "sidebar" }) {
       return (
         <Button
           type="button"
-          variant="secondary"
-          className="min-h-11 bg-card text-foreground hover:bg-card/85 font-semibold"
+          className="min-h-11 bg-primary text-primary-foreground hover:bg-[var(--color-accent-medical-hover)] font-semibold shadow-xs"
         >
-          <HelpCircle className="text-primary" />
+          <HelpCircle className="h-4 w-4 shrink-0" />
           <span>Panduan Penggunaan</span>
         </Button>
       );

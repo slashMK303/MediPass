@@ -162,21 +162,6 @@ async function DashboardSummaryContent() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          {profile?.bloodType ? (
-            <Badge
-              variant="secondary"
-              className="bg-destructive/10 text-destructive border-transparent px-3.5 py-1.5 text-sm font-bold"
-            >
-              Gol. Darah: {profile.bloodType}
-            </Badge>
-          ) : (
-            <Button asChild variant="secondary" size="sm" className="min-h-11 font-semibold">
-              <Link href="/dashboard/profil">
-                <User />
-                Lengkapi Golongan Darah
-              </Link>
-            </Button>
-          )}
           <DashboardGuideDialog variant="header" />
         </div>
       </header>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import MediPassLogo from "@/components/MediPassLogo";
 import cardShowcaseImage from "../../public/images/card.png";
 
 export default function AuthSplitLayout({ title, description, children }) {
@@ -10,9 +11,7 @@ export default function AuthSplitLayout({ title, description, children }) {
       <div className="hidden lg:flex lg:h-dvh lg:sticky lg:top-0 flex-col justify-between bg-[var(--color-surface-raised)] pt-8 px-10 pb-0 overflow-hidden">
         <div className="flex items-center justify-between gap-4 shrink-0">
           <Link href="/" className="inline-flex items-center gap-2.5">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-            </span>
+            <MediPassLogo className="h-7 w-auto" />
             <span className="text-base font-bold tracking-tight text-foreground">
               MediPass.
             </span>
@@ -42,9 +41,7 @@ export default function AuthSplitLayout({ title, description, children }) {
         {/* Header Ringkas Mobile */}
         <div className="flex lg:hidden items-center justify-between gap-4 mb-8">
           <Link href="/" className="inline-flex items-center gap-2">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-            </span>
+            <MediPassLogo className="h-6 w-auto" />
             <span className="text-base font-bold tracking-tight text-foreground">
               MediPass.
             </span>

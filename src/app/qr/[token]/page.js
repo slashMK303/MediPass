@@ -9,6 +9,7 @@ import {
   filterPublicQrData,
 } from "@/lib/qr";
 import { Skeleton } from "@/components/ui/skeleton";
+import MediPassLogo from "@/components/MediPassLogo";
 
 export const metadata = {
   title: "Informasi Medis Darurat | MediPass",
@@ -534,19 +535,7 @@ async function PublicEmergencyContent({ params }) {
 
               <header className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-4">
                 <div className="flex items-center gap-3 min-w-0">
-                  <span
-                    aria-hidden="true"
-                    className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-emergency-accent)] text-white"
-                  >
-                    <svg viewBox="0 0 16 16" fill="none" className="size-4">
-                      <path
-                        d="M8 2.5v11M2.5 8h11"
-                        stroke="currentColor"
-                        strokeWidth="2.4"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                  </span>
+                  <MediPassLogo onDark className="h-6 w-auto" />
                   <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 min-w-0">
                     <span className="text-base sm:text-lg font-extrabold tracking-tight text-white">
                       MediPass.
