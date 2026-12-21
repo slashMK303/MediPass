@@ -1,8 +1,7 @@
 import Link from "next/link";
-import Image from "next/image";
+import TransitionCard from "./TransitionCard";
 import { ArrowLeft } from "lucide-react";
 import MediPassLogo from "@/components/MediPassLogo";
-import cardShowcaseImage from "../../public/images/card.png";
 
 export default function AuthSplitLayout({ title, description, children }) {
   return (
@@ -19,10 +18,9 @@ export default function AuthSplitLayout({ title, description, children }) {
         </div>
 
         <div className="mt-auto flex-1 min-h-0 flex items-end justify-center pt-4">
-          <Image
-            src={cardShowcaseImage}
+          <TransitionCard
+            location="auth"
             alt="Tangan memegang Kartu Darurat QR MediPass"
-            priority
             className="h-auto w-auto max-h-[84dvh] max-w-[min(92%,680px)] object-contain object-bottom select-none"
           />
         </div>

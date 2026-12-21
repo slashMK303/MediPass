@@ -1,10 +1,9 @@
 "use client";
 
 import { useRef } from "react";
-import Image from "next/image";
+import TransitionCard from "./TransitionCard";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import heroHandCard from "../../public/images/card.png";
 
 gsap.registerPlugin(useGSAP);
 
@@ -130,12 +129,10 @@ export default function LandingHeroCard() {
   );
 
   return (
-    /* Ubah ukuran gambar di class max-w-[...] di bawah ini (mobile -> sm -> lg -> xl) */
     <div
       ref={containerRef}
-      className="relative mx-auto w-full max-w-[340px] sm:max-w-[440px] lg:max-w-[540px] xl:max-w-[600px] select-none [perspective:1800px]"
+      className="relative mx-auto w-full max-w-[340px] sm:max-w-[440px] lg:max-w-[min(44vw,64dvh,600px)] select-none [perspective:1800px]"
     >
-      {/* Layer kedalaman belakang: bayangan lembut bergerak berlawanan arah tilt */}
       <div
         ref={shadowRef}
         aria-hidden="true"
@@ -144,10 +141,9 @@ export default function LandingHeroCard() {
 
       {/* Layer utama 3D perspective tilt: kartu + tangan */}
       <div ref={cardRef} className="pointer-events-none will-change-transform">
-        <Image
-          src={heroHandCard}
+        <TransitionCard
+          location="landing"
           alt="Tangan memegang Kartu Darurat MediPass berisi QR Code"
-          priority
           className="block w-full h-auto drop-shadow-[0_18px_28px_rgba(15,23,42,0.14)]"
         />
       </div>
