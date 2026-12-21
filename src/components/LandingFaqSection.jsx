@@ -57,7 +57,7 @@ export default function LandingFaqSection() {
             <div className="mx-auto container px-4 sm:px-6">
                 <div className="grid gap-10 lg:grid-cols-12 items-start">
                     {/* Kolom Kiri: Pengantar & CTA */}
-                    <div className="lg:col-span-5">
+                    <div data-faq-column className="lg:col-span-5">
                         <h2
                             id="heading-faq"
                             className="text-3xl sm:text-[length:var(--font-size-lg)] font-bold tracking-tight leading-tight"
@@ -76,16 +76,12 @@ export default function LandingFaqSection() {
                                 className="mp-btn-primary mp-focus-ring inline-flex items-center gap-2.5 px-6 py-3.5 text-[length:var(--font-size-xs)] font-bold"
                             >
                                 Daftar Gratis Sekarang
-                                <ArrowRight
-                                    className="h-4 w-4"
-                                    aria-hidden="true"
-                                />
                             </Link>
                         </div>
                     </div>
 
                     {/* Kolom Kanan: Accordion Aksesibel */}
-                    <div className="lg:col-span-7 border-t mp-border-tertiary">
+                    <div data-faq-column className="lg:col-span-7 border-t mp-border-tertiary">
                         {FAQ_ITEMS.map((item) => {
                             const isOpen = openId === item.id;
                             const buttonId = `faq-btn-${item.id}`;
@@ -109,7 +105,7 @@ export default function LandingFaqSection() {
                                                 {item.question}
                                             </span>
                                             <ChevronDown
-                                                className={`h-5 w-5 shrink-0 transition-transform duration-[var(--motion-duration-instant)] ${
+                                                className={`h-5 w-5 shrink-0 transition-transform duration-300 motion-reduce:transition-none ${
                                                     isOpen
                                                         ? "rotate-180"
                                                         : "rotate-0"
@@ -125,7 +121,7 @@ export default function LandingFaqSection() {
                                         aria-labelledby={buttonId}
                                         aria-hidden={!isOpen}
                                         inert={!isOpen || undefined}
-                                        className={`grid transition-[grid-template-rows,opacity] duration-[var(--motion-duration-instant)] ease-out motion-reduce:transition-none ${
+                                        className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
                                             isOpen
                                                 ? "grid-rows-[1fr] opacity-100"
                                                 : "grid-rows-[0fr] opacity-0"

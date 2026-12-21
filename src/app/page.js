@@ -1,3 +1,4 @@
+import LandingMotion from "@/components/LandingMotion";
 import Link from "next/link";
 import MediPassLogo from "@/components/MediPassLogo";
 import LandingHeroCard from "@/components/LandingHeroCard";
@@ -33,7 +34,7 @@ export default function LandingPage() {
     "mp-focus-ring-light shrink-0 whitespace-nowrap rounded-[var(--radius-xs)] px-2 sm:px-3 py-2 text-[11px] sm:text-xs font-bold uppercase tracking-normal sm:tracking-wider hover:bg-white/15 transition-colors duration-[var(--motion-duration-instant)]";
 
   return (
-    <div className="mp-landing min-h-screen flex flex-col">
+    <LandingMotion>
       {/* =========================================================
           SECTION 1: WELCOME SECTION (Full-Width Editorial + Kartu QR)
           ========================================================= */}
@@ -96,7 +97,7 @@ export default function LandingPage() {
           </div>
 
           {/* Tangan Memegang Kartu QR di Depan Wordmark, Menempel di Dasar */}
-          <div className="relative z-10 flex justify-center px-4">
+          <div data-hero-card className="relative z-10 flex justify-center px-4">
             <LandingHeroCard />
           </div>
         </div>
@@ -203,6 +204,6 @@ export default function LandingPage() {
           </div>
         </div>
       </footer>
-    </div>
+    </LandingMotion>
   );
 }

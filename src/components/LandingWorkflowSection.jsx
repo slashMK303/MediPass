@@ -15,7 +15,7 @@ export default function LandingWorkflowSection() {
 
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5">
                     {/* 01: Kartu Tinggi Kiri (5 cols) */}
-                    <article className="md:col-span-5 relative overflow-hidden rounded-2xl border mp-border-tertiary bg-[var(--color-surface-muted)] p-7 sm:p-9 flex flex-col justify-between min-h-[250px] md:min-h-[400px] transition-all duration-[var(--motion-duration-instant)] motion-safe:hover:-translate-y-1 hover:border-[var(--color-accent-medical)] hover:shadow-sm">
+                    <article className="md:col-span-5 relative overflow-hidden rounded-2xl border mp-border-tertiary bg-[var(--color-surface-muted)] p-7 sm:p-9 flex flex-col justify-between min-h-[250px] md:min-h-[400px] transition-[translate,box-shadow,border-color] duration-[var(--motion-duration-instant)] motion-safe:hover:-translate-y-1 hover:border-[var(--color-accent-medical)] hover:shadow-sm">
                         {/* Motif Pulse ECG Halus di Latar */}
                         <svg
                             viewBox="0 0 220 64"
@@ -67,7 +67,7 @@ export default function LandingWorkflowSection() {
                     {/* Kolom Kanan (7 cols): 02 Lebar Atas + 03 & 04 Split Bawah */}
                     <div className="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                         {/* 02: Kartu Lebar Atas — Nuansa Kartu Navy MediPass */}
-                        <article className="sm:col-span-2 relative overflow-hidden rounded-2xl bg-[var(--color-surface-strong)] text-[var(--color-surface-muted)] p-7 sm:p-8 flex flex-col justify-between min-h-[190px] transition-all duration-[var(--motion-duration-instant)] motion-safe:hover:-translate-y-1 hover:shadow-md">
+                        <article className="sm:col-span-2 relative overflow-hidden rounded-2xl bg-[var(--color-surface-strong)] text-[var(--color-surface-muted)] p-7 sm:p-8 flex flex-col justify-between min-h-[190px] transition-[translate,box-shadow,border-color] duration-[var(--motion-duration-instant)] motion-safe:hover:-translate-y-1 hover:shadow-md">
                             {/* Watermark Tipis ala Kartu Navy MediPass */}
                             <span
                                 aria-hidden="true"
@@ -95,7 +95,7 @@ export default function LandingWorkflowSection() {
                         </article>
 
                         {/* 03: Kartu Kiri Bawah */}
-                        <article className="relative overflow-hidden rounded-2xl border mp-border-tertiary bg-[var(--color-surface-muted)] p-6 sm:p-7 flex flex-col justify-between min-h-[190px] transition-all duration-[var(--motion-duration-instant)] motion-safe:hover:-translate-y-1 hover:border-[var(--color-accent-medical)] hover:shadow-sm">
+                        <article className="relative overflow-hidden rounded-2xl border mp-border-tertiary bg-[var(--color-surface-muted)] p-6 sm:p-7 flex flex-col justify-between min-h-[190px] transition-[translate,box-shadow,border-color] duration-[var(--motion-duration-instant)] motion-safe:hover:-translate-y-1 hover:border-[var(--color-accent-medical)] hover:shadow-sm">
                             {/* Aksen Sudut Kartu Saku Tipis */}
                             <svg
                                 viewBox="0 0 36 36"
@@ -139,7 +139,7 @@ export default function LandingWorkflowSection() {
                         </article>
 
                         {/* 04: Kartu Kanan Bawah — Nuansa Deep Medical Teal */}
-                        <article className="relative overflow-hidden rounded-2xl bg-[var(--color-accent-medical)] text-[var(--color-surface-muted)] p-6 sm:p-7 flex flex-col justify-between min-h-[190px] transition-all duration-[var(--motion-duration-instant)] motion-safe:hover:-translate-y-1 hover:shadow-md">
+                        <article className="relative overflow-hidden rounded-2xl bg-[var(--color-accent-medical)] text-[var(--color-surface-muted)] p-6 sm:p-7 flex flex-col justify-between min-h-[190px] transition-[translate,box-shadow,border-color] duration-[var(--motion-duration-instant)] motion-safe:hover:-translate-y-1 hover:shadow-md">
                             {/* Aksen Bingkai Scan QR Halus */}
                             <svg
                                 viewBox="0 0 40 40"
