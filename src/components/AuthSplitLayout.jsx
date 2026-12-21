@@ -16,14 +16,6 @@ export default function AuthSplitLayout({ title, description, children }) {
               MediPass.
             </span>
           </Link>
-
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors duration-[var(--motion-duration-instant)]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            Kembali ke Beranda
-          </Link>
         </div>
 
         <div className="mt-auto flex-1 min-h-0 flex items-end justify-center pt-4">
@@ -68,7 +60,7 @@ export default function AuthSplitLayout({ title, description, children }) {
         </div>
 
         <p className="text-center text-xs text-muted-foreground pt-8">
-          MediPass — Informasi Medis Pribadi &amp; QR Darurat
+          MediPass - Informasi Medis Pribadi & QR Darurat
         </p>
       </div>
     </div>
