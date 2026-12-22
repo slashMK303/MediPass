@@ -1,6 +1,7 @@
 import { connection } from 'next/server';
 import { z } from 'zod';
 import prisma from '@/lib/prisma';
+import { MAX_EMERGENCY_CONTACTS } from '@/lib/contactLimits';
 import { requireUser, authErrorResponse } from '@/lib/auth';
 
 const PHONE_PATTERN = /^[+\d][\d\s().-]{5,24}$/;
@@ -96,24 +97,32 @@ export async function POST(request) {
       );
     }
 
-    const { name, relationship, phone } = parsed.data;
+    const { userId } = session;
+    const contact = await prisma.$transaction(async (tx) => {
+      // Kunci akun agar dua permintaan bersamaan tidak memakai slot terakhir.
+      await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId} FOR UPDATE`;
+      const count = await tx.emergencyContact.count({ where: { userId } });
+      if (count >= MAX_EMERGENCY_CONTACTS) return null;
 
-    const contact = await prisma.emergencyContact.create({
-      data: {
-        userId: session.userId,
-        name,
-        relationship,
-        phone,
-      },
-      select: {
-        id: true,
-        name: true,
-        relationship: true,
-        phone: true,
-        createdAt: true,
-        updatedAt: true,
-      },
+      return tx.emergencyContact.create({
+        data: { userId, ...parsed.data },
+        select: {
+          id: true,
+          name: true,
+          relationship: true,
+          phone: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      });
     });
+
+    if (!contact) {
+      return Response.json(
+        { error: `Maksimal ${MAX_EMERGENCY_CONTACTS} kontak darurat per akun.` },
+        { status: 409, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
 
     return Response.json(
       {

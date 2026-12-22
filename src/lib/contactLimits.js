@@ -1,0 +1,1 @@
+export const MAX_EMERGENCY_CONTACTS = 2;

@@ -332,6 +332,27 @@ describe('MediPass Acceptance Tests (AT-01 s.d. AT-07)', () => {
     assert.equal(patchContact.status, 200);
   });
 
+  it('Membatasi kontak darurat saat dua permintaan memperebutkan slot terakhir', async () => {
+    const addContact = (name) => apiFetch('/api/emergency-contacts', {
+      method: 'POST',
+      cookie: userACookie,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, phone: '081234567890' }),
+    });
+
+    const results = await Promise.all([addContact('Kontak A'), addContact('Kontak B')]);
+    assert.deepEqual(results.map((res) => res.status).sort(), [201, 409]);
+    const created = await results.find((res) => res.status === 201).json();
+    const remove = (id) => apiFetch(`/api/emergency-contacts/${id}`, {
+      method: 'DELETE',
+      cookie: userACookie,
+    });
+    assert.equal((await remove(created.contact.id)).status, 200);
+    const replacement = await addContact('Kontak Pengganti');
+    assert.equal(replacement.status, 201);
+    assert.equal((await remove((await replacement.json()).contact.id)).status, 200);
+  });
+
   it('AT-04 & AT-05: Halaman /qr/[token] terbuka tanpa login dan HANYA memuat field yang diaktifkan', async () => {
     // Generate QR
     const genRes = await apiFetch('/api/qr', {

@@ -14,7 +14,7 @@ export default function MedisDanKontakPage() {
         </p>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-12 items-stretch">
+      <div className="grid gap-6 lg:grid-cols-12 items-start">
         <div className="min-w-0 lg:col-span-7">
           <MedicalRecordsPanel />
         </div>

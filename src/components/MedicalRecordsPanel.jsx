@@ -286,7 +286,7 @@ export default function MedicalRecordsPanel() {
   const CurrentIcon = currentTabConfig.icon;
 
   return (
-    <Card className="border-0 shadow-none h-full gap-4 min-w-0">
+    <Card className="border-0 shadow-none gap-4 min-w-0">
       <CardHeader className="pb-0 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1 min-w-0">
           <CardTitle className="text-lg font-bold tracking-tight">
@@ -401,7 +401,7 @@ export default function MedicalRecordsPanel() {
                 >
                   <div className="space-y-1.5 min-w-0">
                     <div className="flex flex-wrap items-center gap-2 min-w-0">
-                      <h3 className="text-sm sm:text-base font-bold text-foreground break-words">
+                      <h3 className="text-sm sm:text-base font-bold text-foreground [overflow-wrap:anywhere]">
                         {record.title}
                       </h3>
                       {record.status && (

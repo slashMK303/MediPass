@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   Phone,
 } from "lucide-react";
+import { MAX_EMERGENCY_CONTACTS } from "@/lib/contactLimits";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -65,6 +66,8 @@ export default function EmergencyContactsPanel() {
   const [name, setName] = useState("");
   const [relationship, setRelationship] = useState("");
   const [phone, setPhone] = useState("");
+
+  const limitReached = contacts.length >= MAX_EMERGENCY_CONTACTS;
 
   useEffect(() => {
     let active = true;
@@ -214,19 +217,22 @@ export default function EmergencyContactsPanel() {
   }
 
   return (
-    <Card className="border-0 shadow-none h-full gap-4 min-w-0">
+    <Card className="border-0 shadow-none gap-4 min-w-0">
       <CardHeader className="pb-0 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1 min-w-0">
           <CardTitle className="text-lg font-bold tracking-tight">
             Kontak Darurat
           </CardTitle>
           <CardDescription className="text-sm">
-            Keluarga atau kerabat yang bisa dihubungi.
+            {limitReached
+              ? `Batas ${MAX_EMERGENCY_CONTACTS} kontak tercapai. Hapus kontak untuk menambah yang baru.`
+              : `Tambahkan hingga ${MAX_EMERGENCY_CONTACTS} kontak keluarga atau kerabat.`}
           </CardDescription>
         </div>
         <Button
           type="button"
           size="sm"
+          disabled={loading || limitReached}
           onClick={openAddDialog}
           className="font-semibold w-full sm:w-auto shrink-0"
         >
@@ -293,7 +299,7 @@ export default function EmergencyContactsPanel() {
               >
                 <div className="space-y-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2 min-w-0">
-                    <h3 className="text-sm sm:text-base font-bold text-foreground break-words">
+                    <h3 className="text-sm sm:text-base font-bold text-foreground [overflow-wrap:anywhere]">
                       {contact.name}
                     </h3>
                     {contact.relationship && (
