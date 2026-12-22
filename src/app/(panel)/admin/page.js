@@ -14,19 +14,14 @@ async function AdminPageGuard() {
     redirect("/dashboard");
   }
 
-  return (
-    <AdminUsersPanel
-      adminEmail={session.email}
-      currentAdminId={session.userId}
-    />
-  );
+  return <AdminUsersPanel currentAdminId={session.userId} />;
 }
 
 export default function AdminPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-[var(--color-surface-raised)] text-sm text-muted-foreground">
+        <div className="py-8 text-sm text-muted-foreground">
           Memuat panel administrator...
         </div>
       }

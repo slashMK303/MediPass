@@ -60,6 +60,7 @@ async function apiFetch(path, options = {}) {
 }
 
 describe('MediPass Acceptance Tests (AT-01 s.d. AT-07)', () => {
+  let userAId = null;
   let userACookie = null;
   let userBCookie = null;
   let adminCookie = null;
@@ -143,6 +144,7 @@ describe('MediPass Acceptance Tests (AT-01 s.d. AT-07)', () => {
     });
     assert.equal(regRes.status, 201);
     const regBody = await regRes.json();
+    userAId = regBody.user.id;
     assert.equal(regBody.user.role, 'USER');
     assert.equal(regBody.redirectTo, '/dashboard');
     assert.equal('passwordHash' in regBody.user, false);
@@ -214,6 +216,30 @@ describe('MediPass Acceptance Tests (AT-01 s.d. AT-07)', () => {
     assert.equal(loginAdminBody.redirectTo, '/admin');
     adminCookie = extractSessionCookie(loginAdminRes);
     assert.ok(adminCookie, 'Cookie sesi Admin harus diset');
+  });
+
+  it('Hanya ADMIN dapat membuka Kelola User dan mengakses API admin', async () => {
+    const userPage = await apiFetch('/admin', { cookie: userACookie, redirect: 'manual' });
+    assert.ok([302, 303, 307, 308].includes(userPage.status));
+    assert.equal(new URL(userPage.headers.get('location'), BASE_URL).pathname, '/dashboard');
+
+    const userList = await apiFetch('/api/admin/users', { cookie: userACookie });
+    assert.equal(userList.status, 403);
+    const userUpdate = await apiFetch('/api/admin/users', {
+      method: 'PATCH',
+      cookie: userACookie,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: userAId, isActive: false }),
+    });
+    assert.equal(userUpdate.status, 403);
+
+    for (const path of ['/admin', '/dashboard']) {
+      const page = await apiFetch(path, { cookie: adminCookie, redirect: 'manual' });
+      assert.equal(page.status, 200);
+      assert.match(await page.text(), /Kelola User/);
+    }
+    const adminList = await apiFetch('/api/admin/users', { cookie: adminCookie });
+    assert.equal(adminList.status, 200);
   });
 
   it('AT-02: Akses halaman dan API privat tanpa login ditolak', async () => {
